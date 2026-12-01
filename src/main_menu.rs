@@ -7,37 +7,44 @@ const TITLE_FONT_SIZE: f32 = 1.5;
 const TITLE_HEIGHT: f32 = -1.5;
 const TITLE_COLOR: color::Color = macroquad::color::WHITE;
 
-const MENU: Menu<2> = Menu {
+const PROPERTIES: DrawProperties = DrawProperties {
     unselected_color: color::WHITE,
     selected_color: color::YELLOW,
     text_color: color::BLACK,
     position_offset: vec2(0.0, 1.5),
-    button_gap: 1.5,
-    button_size: vec2(4.0, 1.0),
+    item_gap: 1.5,
     font_size: 0.75,
-    buttons: [
-        Button { text: "PLAY", func: || Transition::Clear(Box::new(game::GameScene::new())) },
-        Button { text: "QUIT", func: || Transition::Exit }
-    ]
 };
 
+
 pub struct MainMenuScene {
+    menu: Menu<2>,
     background: Background,
-    selected_index: usize
 }
 
 impl MainMenuScene {
     pub fn new() -> MainMenuScene {
         MainMenuScene {
+            menu: Menu::new([
+                Box::new(Button {
+                    text: "PLAY",
+                    size: vec2(4.0, 1.0),
+                    press_action: || Transition::Clear(Box::new(game::GameScene::new()))
+                }),
+                Box::new(Button {
+                    text: "QUIT",
+                    size: vec2(4.0, 1.0),
+                    press_action: || Transition::Exit
+                }),
+            ]),
             background: Background::new(),
-            selected_index: 0
         }
     }
 }
 
 impl Scene for MainMenuScene {
     fn update(&mut self, _delta: f32) -> Transition {
-        return MENU.update(&mut self.selected_index);
+        return self.menu.update();
     }
 
     fn draw(&self) {
@@ -47,6 +54,6 @@ impl Scene for MainMenuScene {
         let position = screen::world_to_screen_offset(vec2(0.0, TITLE_HEIGHT)) + dimenions * 0.5;
         macroquad::text::draw_text(TITLE, position.x, position.y, font_size, TITLE_COLOR);
         self.background.draw();
-        MENU.draw(self.selected_index);
+        self.menu.draw(&PROPERTIES);
     }
 }

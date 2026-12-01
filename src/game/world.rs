@@ -1,6 +1,4 @@
-use macroquad::{math::*, *};
-
-use crate::screen;
+use macroquad::math::*;
 
 pub enum Axis {
     X,
