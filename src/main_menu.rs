@@ -1,6 +1,6 @@
 use macroquad::{color, math::*};
 
-use crate::{game, menus::*, scenes::{Scene, Transition}, screen::{self, Background}};
+use crate::{game, menus::*, options, scenes::{Scene, Transition}, screen::{self, Background}};
 
 const TITLE: &str = "Asteroids";
 const TITLE_FONT_SIZE: f32 = 1.5;
@@ -18,7 +18,7 @@ const PROPERTIES: DrawProperties = DrawProperties {
 
 
 pub struct MainMenuScene {
-    menu: Menu<2>,
+    menu: Menu<3>,
     background: Background,
 }
 
@@ -30,6 +30,11 @@ impl MainMenuScene {
                     text: "PLAY",
                     size: vec2(4.0, 1.0),
                     press_action: || Transition::Clear(Box::new(game::GameScene::new()))
+                }),
+                Box::new(Button {
+                    text: "OPTIONS",
+                    size: vec2(4.0, 1.0),
+                    press_action: || Transition::Clear(Box::new(options::OptionsScene::new()))
                 }),
                 Box::new(Button {
                     text: "QUIT",
