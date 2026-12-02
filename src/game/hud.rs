@@ -39,8 +39,8 @@ impl HUD {
 
         let point = screen::world_to_screen(COMBO_TEXT_POSITION);
         let text = format!("     x{}", score_manager.combo);
-        let color = FONT_COLOR.with_alpha(score_manager.get_combo_timer_frac().powf(
-                FONT_ALPHA_EXP));
+        let alpha = score_manager.get_combo_timer_frac().powf(FONT_ALPHA_EXP);
+        let color = FONT_COLOR.with_alpha(alpha);
 
         text::draw_text(&text, point.x, point.y, size, color);
 

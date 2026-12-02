@@ -60,7 +60,8 @@ impl Background {
         macroquad::window::clear_background(macroquad::color::BLACK);
         for star in &self.stars {
             let pos = screen_size() * *star;
-            macroquad::shapes::draw_circle(pos.x, pos.y, STAR_RADIUS * pixels_per_unit(), STAR_COLOR);
+            let rad = STAR_RADIUS * pixels_per_unit();
+            macroquad::shapes::draw_circle(pos.x, pos.y, rad, STAR_COLOR);
         }
     }
 }

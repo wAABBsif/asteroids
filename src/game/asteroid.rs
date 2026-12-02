@@ -95,22 +95,21 @@ impl AsteroidManager {
     pub fn spawn_asteroid(&mut self) {
         let perimeter = (screen::world_size().x + screen::world_size().y) * 2.0;
         let perimeter_point = rand::gen_range(0.0, perimeter);
-        let position: Vec2;
-        if perimeter_point < screen::world_size().x {
+        let position = if perimeter_point < screen::world_size().x {
             let perimeter_point = perimeter_point - screen::world_size().x * 0.5;
-            position = vec2(perimeter_point, f32::INFINITY);
+            vec2(perimeter_point, f32::INFINITY)
         } else if perimeter_point < screen::world_size().x + screen::world_size().y {
             let perimeter_point = perimeter_point - screen::world_size().x * 1.5;
-            position = vec2(f32::INFINITY, perimeter_point);
+            vec2(f32::INFINITY, perimeter_point)
         } else if perimeter_point < perimeter - screen::world_size().y {
             let perimeter_point =
                 perimeter_point - screen::world_size().x * 1.5 - screen::world_size().y;
-            position = vec2(perimeter_point, f32::NEG_INFINITY);
+            vec2(perimeter_point, f32::NEG_INFINITY)
         } else {
             let perimeter_point = perimeter_point
                 - screen::world_size().x * 2.0 - screen::world_size().y * 1.5;
-            position = vec2(f32::NEG_INFINITY, perimeter_point);
-        }
+            vec2(f32::NEG_INFINITY, perimeter_point)
+        };
 
         self.create_asteroid(position, SPAWN_RADIUS);
     }

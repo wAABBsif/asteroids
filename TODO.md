@@ -24,10 +24,11 @@ This file contains the list of stuff there still is to do.
 - [x] Add pausing
 - [x] Allow game to be restarted
 - [x] Add main menu
-- [ ] Add options
+- [x] Add options menu
 - [ ] Add menu after death
 - [ ] Store highscore
 - [ ] Add savedata
+- [ ] Add options to menu
 
 ## Audio/Visual
 - [x] Give asteroids more distinct looks
