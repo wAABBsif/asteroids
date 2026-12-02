@@ -24,7 +24,7 @@ impl OptionsScene {
                 Box::new(Button {
                     text: "SAVE & EXIT",
                     size: vec2(4.0, 1.0),
-                    press_action: || Transition::Clear(Box::new(main_menu::MainMenuScene::new()))
+                    press_action: || Transition::Remove
                 }),
             ]),
             background: Background::new(),

@@ -34,7 +34,7 @@ impl MainMenuScene {
                 Box::new(Button {
                     text: "OPTIONS",
                     size: vec2(4.0, 1.0),
-                    press_action: || Transition::Clear(Box::new(options::OptionsScene::new()))
+                    press_action: || Transition::Add(Box::new(options::OptionsScene::new()))
                 }),
                 Box::new(Button {
                     text: "QUIT",
