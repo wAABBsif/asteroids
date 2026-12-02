@@ -1,5 +1,6 @@
 use std::f32::consts::PI;
 
+use macroquad::audio::{PlaySoundParams, Sound};
 use macroquad::{math::*, *};
 
 use crate::collections::CircleArray;
@@ -41,7 +42,8 @@ pub struct Player {
     is_visible: bool,
     is_accelerating: bool,
     timer: f32,
-    trail: Trail
+    trail: Trail,
+    is_playing_sfx: bool
 }
 
 impl Player {
@@ -61,6 +63,7 @@ impl Player {
                 pts: CircleArray::new([Vec2::NAN; TRAIL_LENGTH]),
                 timer: 0.0,
             },
+            is_playing_sfx: false,
         }
     }
 
@@ -77,29 +80,30 @@ impl Player {
     }
 
     pub fn update(&mut self, delta: f32, bullet_manager: &mut BulletManager,
-        asteroid_manager: &mut AsteroidManager)
+        asteroid_manager: &mut AsteroidManager, thrust_sfx: &Sound)
     {
         if self.is_active {
-            self.handle_active(delta, bullet_manager, asteroid_manager);
+            self.handle_active(delta, bullet_manager, asteroid_manager, thrust_sfx);
         } else {
-            self.handle_inactive(delta);
+            self.handle_inactive(delta, thrust_sfx);
         }
         self.trail.update(delta, self.position - self.up_direction() * HEIGHT * self.scale,
             self.velocity, self.is_accelerating);
     }
 
     fn handle_active(&mut self, delta: f32, bullet_manager: &mut BulletManager,
-        asteroid_manager: &mut AsteroidManager)
+        asteroid_manager: &mut AsteroidManager, thrust_sfx: &Sound)
     {
         self.handle_rotation();
         self.handle_movement(delta);
         self.update_transform(delta);
         self.handle_shooting(bullet_manager);
         self.handle_collision(asteroid_manager);
-        self.handle_respawning(delta);
+        self.handle_respawning(delta); 
+        self.handle_thrust_sound(thrust_sfx);
     }
 
-    fn handle_inactive(&mut self, delta: f32) {
+    fn handle_inactive(&mut self, delta: f32, thrust_sfx: &Sound) {
         self.timer -= delta;
         if self.timer <= 0.0 && self.lives > 0 {
             self.respawn();
@@ -109,6 +113,10 @@ impl Player {
         self.velocity.y += DEATH_GRAVITY * delta;
         self.update_transform(delta);
         self.is_accelerating = false;
+        if self.is_playing_sfx {
+            macroquad::audio::stop_sound(thrust_sfx);
+            self.is_playing_sfx = false;
+        }
     }
 
     fn handle_rotation(&mut self) {
@@ -165,6 +173,20 @@ impl Player {
         } else {
             self.scale = 1.0;
             self.is_visible = true;
+        }
+    }
+
+    fn handle_thrust_sound(&mut self, sound: &Sound) {
+        if self.is_playing_sfx == self.is_accelerating {
+            return;
+        }
+        if self.is_accelerating {
+            macroquad::audio::play_sound(sound, PlaySoundParams { looped: true, volume: 1.0 });
+            self.is_playing_sfx = true;
+        }
+        if !self.is_accelerating {
+            macroquad::audio::stop_sound(sound);
+            self.is_playing_sfx = false;
         }
     }
 

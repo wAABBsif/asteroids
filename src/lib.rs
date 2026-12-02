@@ -1,4 +1,5 @@
 pub mod collections;
+pub mod sounds;
 pub mod menus;
 pub mod screen;
 pub mod scenes;

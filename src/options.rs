@@ -33,7 +33,7 @@ impl OptionsScene {
 }
 
 impl Scene for OptionsScene {
-    fn update(&mut self, _delta: f32) -> Transition {
+    fn update(&mut self, _delta: f32, _sounds: &crate::sounds::SoundCollection) -> Transition {
         return self.menu.update();
     }
 

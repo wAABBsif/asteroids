@@ -46,7 +46,7 @@ impl PauseScene {
 }
 
 impl Scene for PauseScene {
-    fn update(&mut self, _delta: f32) -> Transition {
+    fn update(&mut self, _delta: f32, _sounds: &crate::sounds::SoundCollection) -> Transition {
         if input::is_key_pressed(KeyCode::Escape) {
             return Transition::Remove
         }

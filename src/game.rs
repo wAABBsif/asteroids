@@ -38,8 +38,9 @@ impl GameScene {
 }
 
 impl Scene for GameScene {
-    fn update(&mut self, delta: f32) -> Transition {
-        self.player.update(delta, &mut self.bullet_manager, &mut self.asteroid_manager);
+    fn update(&mut self, delta: f32, sounds: &crate::sounds::SoundCollection) -> Transition {
+        self.player.update(delta, &mut self.bullet_manager, &mut self.asteroid_manager,
+            &sounds.thrust);
         self.bullet_manager.update(delta, &mut self.asteroid_manager, &mut self.score_manager);
         self.asteroid_manager.update(delta);
         self.score_manager.update(delta);

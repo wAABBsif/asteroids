@@ -37,8 +37,8 @@ This file contains the list of stuff there still is to do.
 - [x] Add effect to player being destroyed
 - [x] Add player spawn effect
 - [x] Add background
-- [ ] Implement sound
-- [ ] Add ship noises
+- [x] Implement sound
+- [x] Add ship noises
 - [ ] Add bullet noises
 - [ ] Add asteroid noises
 - [ ] Add miscellaneous/meta sound effects
