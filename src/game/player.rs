@@ -1,10 +1,10 @@
 use std::f32::consts::PI;
 
-use macroquad::audio::{PlaySoundParams, Sound};
 use macroquad::{math::*, *};
 
 use crate::collections::CircleArray;
-use crate::{screen, sounds};
+use crate::sounds::SoundHandle;
+use crate::screen;
 use crate::game::{asteroid::AsteroidManager, bullet::BulletManager, world::{self, EdgeBehavior}};
 
 const WIDTH: f32 = 0.2;
@@ -43,7 +43,7 @@ pub struct Player {
     is_accelerating: bool,
     timer: f32,
     trail: Trail,
-    is_playing_sfx: bool
+    thrust_sound: SoundHandle,
 }
 
 impl Player {
@@ -63,7 +63,7 @@ impl Player {
                 pts: CircleArray::new([Vec2::NAN; TRAIL_LENGTH]),
                 timer: 0.0,
             },
-            is_playing_sfx: false,
+            thrust_sound: SoundHandle::new("THRUST", 1.0)
         }
     }
 
@@ -113,10 +113,7 @@ impl Player {
         self.velocity.y += DEATH_GRAVITY * delta;
         self.update_transform(delta);
         self.is_accelerating = false;
-        if self.is_playing_sfx {
-            sounds::stop_sound("THRUST");
-            self.is_playing_sfx = false;
-        }
+        self.thrust_sound.stop();
     }
 
     fn handle_rotation(&mut self) {
@@ -177,16 +174,10 @@ impl Player {
     }
 
     fn handle_thrust_sound(&mut self) {
-        if self.is_playing_sfx == self.is_accelerating {
-            return;
-        }
         if self.is_accelerating {
-            sounds::play_sound("THRUST", PlaySoundParams { looped: true, volume: 1.0 });
-            self.is_playing_sfx = true;
-        }
-        if !self.is_accelerating {
-            sounds::stop_sound("THRUST");
-            self.is_playing_sfx = false;
+            self.thrust_sound.start();
+        } else {
+            self.thrust_sound.stop();
         }
     }
 
