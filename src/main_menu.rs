@@ -48,7 +48,7 @@ impl MainMenuScene {
 }
 
 impl Scene for MainMenuScene {
-    fn update(&mut self, _delta: f32, _sounds: &crate::sounds::SoundCollection) -> Transition {
+    fn update(&mut self, _delta: f32) -> Transition {
         return self.menu.update();
     }
 

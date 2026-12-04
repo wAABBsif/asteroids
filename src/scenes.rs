@@ -1,8 +1,7 @@
-use crate::sounds::{self, SoundCollection};
+use crate::sounds::self;
 
 pub struct GlobalState {
-    scenes: Vec<Box<dyn Scene>>,
-    sounds: sounds::SoundCollection
+    scenes: Vec<Box<dyn Scene>>
 }
 
 pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
@@ -31,14 +30,13 @@ async fn initialize() -> Result<GlobalState, Box<dyn std::error::Error>> {
     macroquad::rand::srand(time);
 
     println!("Loading sounds");
-    let sounds = sounds::SoundCollection::new().await?;
+    sounds::load_sfx().await?;
 
     println!("Initializing game scene");
     let scenes: Vec<Box<dyn Scene>> = vec![Box::new(crate::main_menu::MainMenuScene::new())];
 
     Ok(GlobalState {
-        scenes: scenes,
-        sounds: sounds
+        scenes: scenes
     })
 }
 
@@ -50,7 +48,7 @@ async fn update(state: &mut GlobalState, delta: f32)
         return Ok(false)
     }
     let scene = scene.unwrap();
-    match scene.update(delta, &state.sounds) {
+    match scene.update(delta) {
         Transition::None => {},
         Transition::Remove => {
             state.scenes.pop();
@@ -92,6 +90,6 @@ pub enum Transition {
 }
 
 pub trait Scene {
-    fn update(&mut self, delta: f32, sounds: &SoundCollection) -> Transition;
+    fn update(&mut self, delta: f32) -> Transition;
     fn draw(&self);
 }

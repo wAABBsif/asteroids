@@ -4,7 +4,7 @@ use macroquad::audio::{PlaySoundParams, Sound};
 use macroquad::{math::*, *};
 
 use crate::collections::CircleArray;
-use crate::screen;
+use crate::{screen, sounds};
 use crate::game::{asteroid::AsteroidManager, bullet::BulletManager, world::{self, EdgeBehavior}};
 
 const WIDTH: f32 = 0.2;
@@ -80,19 +80,19 @@ impl Player {
     }
 
     pub fn update(&mut self, delta: f32, bullet_manager: &mut BulletManager,
-        asteroid_manager: &mut AsteroidManager, thrust_sfx: &Sound)
+        asteroid_manager: &mut AsteroidManager)
     {
         if self.is_active {
-            self.handle_active(delta, bullet_manager, asteroid_manager, thrust_sfx);
+            self.handle_active(delta, bullet_manager, asteroid_manager);
         } else {
-            self.handle_inactive(delta, thrust_sfx);
+            self.handle_inactive(delta);
         }
         self.trail.update(delta, self.position - self.up_direction() * HEIGHT * self.scale,
             self.velocity, self.is_accelerating);
     }
 
     fn handle_active(&mut self, delta: f32, bullet_manager: &mut BulletManager,
-        asteroid_manager: &mut AsteroidManager, thrust_sfx: &Sound)
+        asteroid_manager: &mut AsteroidManager)
     {
         self.handle_rotation();
         self.handle_movement(delta);
@@ -100,10 +100,10 @@ impl Player {
         self.handle_shooting(bullet_manager);
         self.handle_collision(asteroid_manager);
         self.handle_respawning(delta); 
-        self.handle_thrust_sound(thrust_sfx);
+        self.handle_thrust_sound();
     }
 
-    fn handle_inactive(&mut self, delta: f32, thrust_sfx: &Sound) {
+    fn handle_inactive(&mut self, delta: f32) {
         self.timer -= delta;
         if self.timer <= 0.0 && self.lives > 0 {
             self.respawn();
@@ -114,7 +114,7 @@ impl Player {
         self.update_transform(delta);
         self.is_accelerating = false;
         if self.is_playing_sfx {
-            macroquad::audio::stop_sound(thrust_sfx);
+            sounds::stop_sound("THRUST");
             self.is_playing_sfx = false;
         }
     }
@@ -176,16 +176,16 @@ impl Player {
         }
     }
 
-    fn handle_thrust_sound(&mut self, sound: &Sound) {
+    fn handle_thrust_sound(&mut self) {
         if self.is_playing_sfx == self.is_accelerating {
             return;
         }
         if self.is_accelerating {
-            macroquad::audio::play_sound(sound, PlaySoundParams { looped: true, volume: 1.0 });
+            sounds::play_sound("THRUST", PlaySoundParams { looped: true, volume: 1.0 });
             self.is_playing_sfx = true;
         }
         if !self.is_accelerating {
-            macroquad::audio::stop_sound(sound);
+            sounds::stop_sound("THRUST");
             self.is_playing_sfx = false;
         }
     }
