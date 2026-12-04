@@ -4,7 +4,7 @@ use macroquad::{math::*, *};
 
 use crate::collections::CircleArray;
 use crate::sounds::SoundHandle;
-use crate::screen;
+use crate::{move_toward, screen};
 use crate::game::{asteroid::AsteroidManager, bullet::BulletManager, world::{self, EdgeBehavior}};
 
 const WIDTH: f32 = 0.2;
@@ -31,6 +31,9 @@ const INVINCIBILITY_TIME: f32 = 1.0;
 const INVINCIBILITY_DISAPPEAR_TIME: f32 = 0.2;
 const INVINCIBILITY_SCALE_TIME_SCALE: f32 = 2.5;
 
+const THRUST_FADE_IN_SPEED: f32 = 5.0;
+const THRUST_FADE_OUT_SPEED: f32 = 2.0;
+
 pub struct Player {
     pub is_active: bool,
     pub lives: u16,
@@ -48,7 +51,7 @@ pub struct Player {
 
 impl Player {
     pub fn new() -> Player {
-        Player {
+        let mut result = Player {
             is_active: true,
             lives: INITIAL_LIVES,
             position: Vec2::ZERO,
@@ -63,8 +66,10 @@ impl Player {
                 pts: CircleArray::new([Vec2::NAN; TRAIL_LENGTH]),
                 timer: 0.0,
             },
-            thrust_sound: SoundHandle::new("THRUST", 1.0)
-        }
+            thrust_sound: SoundHandle::new("THRUST", 0.0)
+        };
+        result.thrust_sound.start();
+        result
     }
 
     pub fn kill(&mut self) {
@@ -100,7 +105,7 @@ impl Player {
         self.handle_shooting(bullet_manager);
         self.handle_collision(asteroid_manager);
         self.handle_respawning(delta); 
-        self.handle_thrust_sound();
+        self.handle_thrust_sound(delta);
     }
 
     fn handle_inactive(&mut self, delta: f32) {
@@ -113,7 +118,8 @@ impl Player {
         self.velocity.y += DEATH_GRAVITY * delta;
         self.update_transform(delta);
         self.is_accelerating = false;
-        self.thrust_sound.stop();
+        let delta = THRUST_FADE_OUT_SPEED * delta;
+        self.thrust_sound.set_volume(move_toward(self.thrust_sound.get_volume(), 0.0, delta));
     }
 
     fn handle_rotation(&mut self) {
@@ -173,11 +179,13 @@ impl Player {
         }
     }
 
-    fn handle_thrust_sound(&mut self) {
+    fn handle_thrust_sound(&mut self, delta: f32) {
         if self.is_accelerating {
-            self.thrust_sound.start();
+            let delta = THRUST_FADE_IN_SPEED * delta;
+            self.thrust_sound.set_volume(move_toward(self.thrust_sound.get_volume(), 1.0, delta));
         } else {
-            self.thrust_sound.stop();
+            let delta = THRUST_FADE_OUT_SPEED * delta;
+            self.thrust_sound.set_volume(move_toward(self.thrust_sound.get_volume(), 0.0, delta));
         }
     }
 

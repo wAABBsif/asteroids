@@ -30,7 +30,7 @@ impl SoundHandle {
 
     pub fn play(&self) {
         if !self.sound.is_some() {
-            return;
+            return
         }
         let sound = self.sound.as_ref().unwrap();
         audio::play_sound(sound, audio::PlaySoundParams { looped: false, volume: self.volume });
@@ -41,7 +41,7 @@ impl SoundHandle {
             return
         }
         if !self.sound.is_some() {
-            return;
+            return
         }
         let sound = self.sound.as_ref().unwrap();
         audio::play_sound(sound, audio::PlaySoundParams { looped: true, volume: self.volume });
@@ -53,11 +53,24 @@ impl SoundHandle {
             return
         }
         if !self.sound.is_some() {
-            return;
+            return
         }
         let sound = self.sound.as_ref().unwrap();
         audio::stop_sound(sound);
         self.has_started = false;
+    }
+
+    pub fn set_volume(&mut self, volume: f32) {
+        self.volume = volume;
+        if !self.sound.is_some() {
+            return
+        }
+        let sound = self.sound.as_ref().unwrap();
+        audio::set_sound_volume(sound, volume);
+    }
+
+    pub fn get_volume(&self) -> f32 {
+        self.volume
     }
 }
 
