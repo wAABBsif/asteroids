@@ -39,7 +39,7 @@ This file contains the list of stuff there still is to do.
 - [x] Add background
 - [x] Implement sound
 - [x] Add ship noises
-- [ ] Add bullet noises
+- [x] Add bullet noises
 - [ ] Add asteroid noises
 - [ ] Add miscellaneous/meta sound effects
 

@@ -47,6 +47,7 @@ pub struct Player {
     timer: f32,
     trail: Trail,
     thrust_sound: SoundHandle,
+    shoot_sound: SoundHandle,
 }
 
 impl Player {
@@ -66,7 +67,8 @@ impl Player {
                 pts: CircleArray::new([Vec2::NAN; TRAIL_LENGTH]),
                 timer: 0.0,
             },
-            thrust_sound: SoundHandle::new("THRUST", 0.0)
+            thrust_sound: SoundHandle::new("THRUST", 0.0),
+            shoot_sound: SoundHandle::new("SHOOT", 1.0)
         };
         result.thrust_sound.start();
         result
@@ -155,6 +157,7 @@ impl Player {
             || input::is_mouse_button_pressed(input::MouseButton::Left)
         {
             let fire_point = self.position + self.up_direction() * HEIGHT;
+            self.shoot_sound.play();
             bullet_manager.create_bullet(fire_point, self.angle);
         }
     }
