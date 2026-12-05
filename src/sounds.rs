@@ -84,6 +84,7 @@ pub async fn load_sfx() -> Result<(), Box<dyn std::error::Error>> {
     let mut collection = SFX_COLLECTION.lock()?;
     collection.insert("THRUST", audio::load_sound("res/thrust.wav").await?);
     collection.insert("SHOOT", audio::load_sound("res/shoot.wav").await?);
+    collection.insert("BREAK", audio::load_sound("res/break.wav").await?);
     Ok(())
 }
 

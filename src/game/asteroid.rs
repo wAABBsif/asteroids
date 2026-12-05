@@ -3,6 +3,7 @@ use std::f32::consts::PI;
 use macroquad::{math::*, *};
 
 use crate::screen;
+use crate::sounds::SoundHandle;
 use crate::{game::{player::Player, score::ScoreManager, world::{self, EdgeBehavior}}};
 use crate::collections::SwapArray;
 
@@ -49,6 +50,7 @@ pub struct AsteroidManager {
     asteroids: SwapArray<Asteroid, MAX_COUNT>,
     particles: SwapArray<Particle, MAX_PARTICLE_COUNT>,
     wave_count: u64,
+    break_sound: SoundHandle
 }
 
 impl AsteroidManager {
@@ -56,7 +58,8 @@ impl AsteroidManager {
         AsteroidManager {
             asteroids: SwapArray::default(),
             particles: SwapArray::default(),
-            wave_count: 0
+            wave_count: 0,
+            break_sound: SoundHandle::new("BREAK", 1.0)
         }
     }
 
@@ -122,6 +125,7 @@ impl AsteroidManager {
         let position = asteroid.position;
         let radius = asteroid.radius;
         asteroid.position = Vec2::NAN;
+        self.break_sound.play();
         for _i in 0..(radius.powi(2) * PARTICLE_RADIUS_SQRT_RATIO) as usize {
             self.create_particle(position, radius);
         }

@@ -40,7 +40,7 @@ This file contains the list of stuff there still is to do.
 - [x] Implement sound
 - [x] Add ship noises
 - [x] Add bullet noises
-- [ ] Add asteroid noises
+- [x] Add asteroid noises
 - [ ] Add miscellaneous/meta sound effects
 
 ## Extra
