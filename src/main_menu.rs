@@ -55,8 +55,8 @@ impl Scene for MainMenuScene {
     fn draw(&self) {
         let font_size = TITLE_FONT_SIZE * screen::pixels_per_unit();
         let dimensions = macroquad::text::measure_text(TITLE, None, font_size as u16, 1.0);
-        let dimenions = vec2(-dimensions.width, dimensions.height);
-        let position = screen::world_to_screen_offset(vec2(0.0, TITLE_HEIGHT)) + dimenions * 0.5;
+        let dimensions = vec2(-dimensions.width, dimensions.height);
+        let position = screen::world_to_screen_offset(vec2(0.0, TITLE_HEIGHT)) + dimensions * 0.5;
         macroquad::text::draw_text(TITLE, position.x, position.y, font_size, TITLE_COLOR);
         self.background.draw();
         self.menu.draw(&PROPERTIES);

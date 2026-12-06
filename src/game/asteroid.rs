@@ -46,6 +46,8 @@ const PARTICLE_MAX_SPEED: f32 = 8.0;
 const MAX_PARTICLE_COUNT: usize = 512;
 const PARTICLE_RADIUS_SQRT_RATIO: f32 = 128.0;
 
+const BREAK_VOLUME: f32 = 0.8;
+
 pub struct AsteroidManager {
     asteroids: SwapArray<Asteroid, MAX_COUNT>,
     particles: SwapArray<Particle, MAX_PARTICLE_COUNT>,
@@ -59,7 +61,7 @@ impl AsteroidManager {
             asteroids: SwapArray::default(),
             particles: SwapArray::default(),
             wave_count: 0,
-            break_sound: SoundHandle::new("BREAK", 1.0)
+            break_sound: SoundHandle::new("BREAK", BREAK_VOLUME)
         }
     }
 

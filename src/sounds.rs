@@ -87,19 +87,3 @@ pub async fn load_sfx() -> Result<(), Box<dyn std::error::Error>> {
     collection.insert("BREAK", audio::load_sound("res/break.wav").await?);
     Ok(())
 }
-
-pub fn play_sound(name: &str, params: audio::PlaySoundParams)
-    -> Result<(), Box<dyn std::error::Error>>
-{
-    let collection = SFX_COLLECTION.lock()?;
-    let sound = collection.get(name).ok_or_else(|| "Could not find sound")?;
-    audio::play_sound(sound, params);
-    Ok(())
-}
-
-pub fn stop_sound(name: &str) -> Result<(), Box<dyn std::error::Error>> {
-    let collection = SFX_COLLECTION.lock()?;
-    let sound = collection.get(name).ok_or_else(|| "Could not find sound")?;
-    audio::stop_sound(sound);
-    Ok(())
-}
