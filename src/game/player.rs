@@ -24,7 +24,7 @@ const ACCELERATION: f32 = 8.0;
 const TURN_SPEED: f32 = 6.0;
 const DRAG: f32 = 0.8;
 
-const INITIAL_LIVES: u16 = 3;
+const INITIAL_LIVES: u16 = 2;
 const RESPAWN_TIME: f32 = 2.0;
 const DEATH_GRAVITY: f32 = 16.0;
 const DEATH_ANGULAR_VELOCITY: f32 = 8.0;
