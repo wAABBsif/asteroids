@@ -1,6 +1,6 @@
 use macroquad::{color, math::*};
 
-use crate::{game, menus::*, options, scenes::{Scene, Transition}, screen::{self, Background}};
+use crate::{game, menus::*, settings, scenes::{Scene, Transition}, screen::{self, Background}};
 
 const TITLE: &str = "Asteroids";
 const TITLE_FONT_SIZE: f32 = 1.5;
@@ -32,9 +32,9 @@ impl MainMenuScene {
                     press_action: || Transition::Clear(Box::new(game::GameScene::new()))
                 }),
                 Box::new(Button {
-                    text: "OPTIONS",
+                    text: "SETTINGS",
                     size: vec2(4.0, 1.0),
-                    press_action: || Transition::Add(Box::new(options::OptionsScene::new()))
+                    press_action: || Transition::Add(Box::new(settings::SettingsScene::new()))
                 }),
                 Box::new(Button {
                     text: "QUIT",

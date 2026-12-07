@@ -4,7 +4,7 @@ pub mod menus;
 pub mod screen;
 pub mod scenes;
 pub mod main_menu;
-pub mod options;
+pub mod settings;
 pub mod game;
 pub mod pause;
 pub mod game_over;

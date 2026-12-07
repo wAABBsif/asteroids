@@ -12,14 +12,14 @@ const PROPERTIES: DrawProperties = DrawProperties {
 };
 
 
-pub struct OptionsScene {
+pub struct SettingsScene {
     menu: Menu<1>,
     background: Background,
 }
 
-impl OptionsScene {
-    pub fn new() -> OptionsScene {
-        OptionsScene {
+impl SettingsScene {
+    pub fn new() -> SettingsScene {
+        SettingsScene {
             menu: Menu::new([
                 Box::new(Button {
                     text: "SAVE & EXIT",
@@ -32,7 +32,7 @@ impl OptionsScene {
     }
 }
 
-impl Scene for OptionsScene {
+impl Scene for SettingsScene {
     fn update(&mut self, _delta: f32) -> Transition {
         return self.menu.update();
     }
