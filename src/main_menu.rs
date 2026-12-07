@@ -10,7 +10,7 @@ const TITLE_COLOR: color::Color = macroquad::color::WHITE;
 const PROPERTIES: DrawProperties = DrawProperties {
     unselected_color: color::WHITE,
     selected_color: color::YELLOW,
-    text_color: color::BLACK,
+    accent_color: color::BLACK,
     position_offset: vec2(0.0, 1.5),
     item_gap: 1.5,
     font_size: 0.75,

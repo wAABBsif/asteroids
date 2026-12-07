@@ -5,7 +5,7 @@ use crate::{menus::*, scenes::{Scene, Transition}, screen::{Background}};
 const PROPERTIES: DrawProperties = DrawProperties {
     unselected_color: color::WHITE,
     selected_color: color::YELLOW,
-    text_color: color::BLACK,
+    accent_color: color::BLACK,
     position_offset: vec2(0.0, 0.0),
     item_gap: 1.5,
     font_size: 0.75,

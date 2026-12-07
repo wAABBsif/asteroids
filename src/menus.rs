@@ -60,7 +60,7 @@ pub enum Action {
 pub struct DrawProperties {
     pub unselected_color: color::Color,
     pub selected_color: color::Color,
-    pub text_color: color::Color,
+    pub accent_color: color::Color,
     pub position_offset: Vec2,
     pub item_gap: f32,
     pub font_size: f32,
@@ -100,7 +100,7 @@ impl MenuItem for Button {
         let dimensions = text::measure_text(self.text, None, font_size as u16, 1.0);
         let dimensions = vec2(-dimensions.width, dimensions.height);
         let position = position + size * 0.5 + dimensions * 0.5;
-        text::draw_text(self.text, position.x, position.y, font_size, properties.text_color);
+        text::draw_text(self.text, position.x, position.y, font_size, properties.accent_color);
     }
 }
 
@@ -134,13 +134,13 @@ impl MenuItem for Checkbox {
         if self.is_enabled {
             let position = position + vec2(size * 0.125, size * 0.125);
             let size = size * 0.75;
-            shapes::draw_rectangle(position.x, position.y, size, size, properties.text_color);
+            shapes::draw_rectangle(position.x, position.y, size, size, properties.accent_color);
         }
 
         let font_size = properties.font_size * screen::pixels_per_unit();
         let dimensions = text::measure_text(self.text, None, font_size as u16, 1.0);
-        let position = position +
-            vec2(self.text_offset * screen::pixels_per_unit(), size * 0.5 + dimensions.height * 0.5);
+        let position = position + vec2(
+            self.text_offset * screen::pixels_per_unit(), size * 0.5 + dimensions.height * 0.5);
         text::draw_text(self.text, position.x, position.y, font_size, properties.unselected_color);
     }
 }
