@@ -4,7 +4,7 @@ use macroquad::{math::*, *};
 
 use crate::collections::CircleArray;
 use crate::sounds::SoundHandle;
-use crate::{game_over, move_toward, scenes, screen};
+use crate::{game_over, move_toward, save_data, scenes, screen};
 use crate::game::{asteroid::AsteroidManager, bullet::BulletManager, score::ScoreManager};
 use crate::game::world::{self, EdgeBehavior};
 
@@ -88,12 +88,13 @@ impl Player {
     }
 
     pub fn update(&mut self, delta: f32, bullet_manager: &mut BulletManager,
-        asteroid_manager: &mut AsteroidManager, score_manager: &ScoreManager) -> scenes::Transition
+        asteroid_manager: &mut AsteroidManager, score_manager: &ScoreManager,
+        save_data: &mut save_data::Data) -> scenes::Transition
     {
         let tsn = if self.is_active {
             self.handle_active(delta, bullet_manager, asteroid_manager)
         } else {
-            self.handle_inactive(delta, score_manager)
+            self.handle_inactive(delta, score_manager, save_data)
         };
         self.trail.update(delta, self.position - self.up_direction() * HEIGHT * self.scale,
             self.velocity, self.is_accelerating);
@@ -113,14 +114,23 @@ impl Player {
         scenes::Transition::None
     }
 
-    fn handle_inactive(&mut self, delta: f32, score_manager: &ScoreManager) -> scenes::Transition {
+    fn handle_inactive(&mut self, delta: f32, score_manager: &ScoreManager,
+        save_data: &mut save_data::Data) -> scenes::Transition
+    {
         self.timer -= delta;
         if self.timer <= 0.0 {
             if self.lives > 0 {
                 self.respawn();
             } else {
-                return scenes::Transition::Add(
-                    Box::new(game_over::GameOverScene::new(score_manager.score)))
+                if save_data.highscore < score_manager.score {
+                    save_data.highscore = score_manager.score
+                }
+                match save_data.save() {
+                    Ok(_v) => {}
+                    Err(_e) => println!("Failed to save data")
+                }
+                return scenes::Transition::Add(Box::new(
+                        game_over::GameOverScene::new(score_manager.score, save_data.highscore)))
             }
         }
         self.angular_velocity = DEATH_ANGULAR_VELOCITY;

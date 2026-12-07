@@ -34,11 +34,11 @@ impl HUD {
         let size = screen::pixels_per_unit() * FONT_SIZE;
 
         let point = screen::world_to_screen(SCORE_TEXT_POSITION);
-        let text = format!("SCORE {}", score_manager.score);
+        let text = format!("SCORE: {}", score_manager.score);
         text::draw_text(&text, point.x, point.y, size, FONT_COLOR);
 
         let point = screen::world_to_screen(COMBO_TEXT_POSITION);
-        let text = format!("     x{}", score_manager.combo);
+        let text = format!("      x{}", score_manager.combo);
         let alpha = score_manager.get_combo_timer_frac().powf(FONT_ALPHA_EXP);
         let color = FONT_COLOR.with_alpha(alpha);
 

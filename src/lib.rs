@@ -8,6 +8,7 @@ pub mod options;
 pub mod game;
 pub mod pause;
 pub mod game_over;
+pub mod save_data;
 
 fn move_toward<T>(curr: T, dest: T, delta: T) -> T
     where T: Copy + PartialOrd + std::ops::Add<Output = T> + std::ops::Sub<Output = T>

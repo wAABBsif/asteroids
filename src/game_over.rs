@@ -19,11 +19,12 @@ const PROPERTIES: DrawProperties = DrawProperties {
 
 pub struct GameOverScene {
     menu: Menu<2>,
-    score: u64
+    score: u64,
+    highscore: u64
 }
 
 impl GameOverScene {
-    pub fn new(score: u64) -> GameOverScene {
+    pub fn new(score: u64, highscore: u64) -> GameOverScene {
         GameOverScene {
             menu: Menu::new([
                 Box::new(Button {
@@ -37,7 +38,8 @@ impl GameOverScene {
                     press_action: || Transition::Clear(Box::new(main_menu::MainMenuScene::new()))
                 }),
             ]),
-            score: score
+            score: score,
+            highscore: highscore
         }
     }
 }
@@ -55,7 +57,10 @@ impl Scene for GameOverScene {
         shapes::draw_rectangle(0.0, 0.0, size.x, size.y, BACKGROUND_COLOR);
 
         let font_size = TEXT_FONT_SIZE * screen::pixels_per_unit();
-        let lines = ["GAME OVER!", &format!("SCORE: {}", self.score)];
+        let lines = [
+            "GAME OVER!",
+            &format!("SCORE: {}", self.score),
+            &format!("HIGH SCORE: {}", self.highscore)];
         let mut height = TEXT_START_HEIGHT;
         for line in lines {
             let dimensions = macroquad::text::measure_text(line, None, font_size as u16, 1.0);

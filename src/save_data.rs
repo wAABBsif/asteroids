@@ -1,0 +1,33 @@
+use std::sync::Mutex;
+
+#[derive(Clone, Copy)]
+pub struct Data {
+    pub highscore: u64
+}
+
+static TEMP_DATA: Mutex<Data> = Mutex::new(Data::new());
+
+impl Data {
+    pub const fn new() -> Data {
+        Data {
+            highscore: 0
+        }
+    }
+
+    pub fn save(&self) -> Result<(), Box<dyn std::error::Error>> {
+        let mut temp_data = TEMP_DATA.lock()?;
+        *temp_data = self.clone();
+        Ok(())
+    }
+
+    pub fn load() -> Result<Data, Box<dyn std::error::Error>> {
+        let temp_data = TEMP_DATA.lock()?;
+        Ok(temp_data.clone())
+    }
+}
+
+impl Default for Data {
+    fn default() -> Data {
+        return Data::new()
+    }
+}
