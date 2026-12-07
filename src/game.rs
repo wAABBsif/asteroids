@@ -13,7 +13,7 @@ use asteroid::AsteroidManager;
 use score::ScoreManager;
 use hud::HUD;
 
-use crate::{save_data::Data, scenes::{Scene, Transition}, screen::Background};
+use crate::{game_over, save_data::Data, scenes::{Scene, Transition}, screen::Background};
 
 pub struct GameScene {
     pub background: Background,
@@ -41,10 +41,18 @@ impl GameScene {
 
 impl Scene for GameScene {
     fn update(&mut self, delta: f32) -> Transition {
-        let tsn = self.player.update(delta, &mut self.bullet_manager, &mut self.asteroid_manager,
-            &self.score_manager, &mut self.save_data);
-        if !matches!(tsn, Transition::None) {
-            return tsn
+        let is_player_alive = self.player.update(delta, &mut self.bullet_manager,
+            &mut self.asteroid_manager);
+        if !is_player_alive {
+            if self.save_data.highscore < self.score_manager.score {
+                self.save_data.highscore = self.score_manager.score
+            }
+            match self.save_data.save() {
+                Ok(_v) => {}
+                Err(_e) => println!("Failed to save data")
+            }
+            return Transition::Add(Box::new(game_over::GameOverScene::new(
+                        self.score_manager.score, self.save_data.highscore)))
         }
         self.bullet_manager.update(delta, &mut self.asteroid_manager, &mut self.score_manager);
         self.asteroid_manager.update(delta);
