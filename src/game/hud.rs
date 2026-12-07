@@ -10,7 +10,7 @@ const FONT_COLOR: color::Color = color::WHITE;
 const FONT_ALPHA_EXP: f32 = 0.5;
 
 const SCORE_TEXT_POSITION: Vec2 = vec2(0.2, 0.6);
-const COMBO_TEXT_POSITION: Vec2 = vec2(0.2, 1.25);
+const COMBO_TEXT_POSITION: Vec2 = vec2(0.2, 1.2);
 
 const LIVES_POSITION: Vec2 = vec2(0.4, 0.4);
 const LIVES_GAP: f32 = 0.4;
