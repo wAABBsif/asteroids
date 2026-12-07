@@ -51,6 +51,12 @@ impl<const N: usize> Menu<N> {
     }
 }
 
+pub enum Action {
+    Press,
+    Left,
+    Right
+}
+
 pub struct DrawProperties {
     pub unselected_color: color::Color,
     pub selected_color: color::Color,
@@ -98,8 +104,43 @@ impl MenuItem for Button {
     }
 }
 
-pub enum Action {
-    Press,
-    Left,
-    Right
+pub struct Checkbox {
+    pub text: &'static str,
+    pub size: f32,
+    pub left: f32,
+    pub text_offset: f32,
+    pub is_enabled: bool
+}
+
+impl MenuItem for Checkbox {
+    fn on_action(&mut self, action: Action) -> scenes::Transition {
+        if matches!(action, Action::Press) {
+            self.is_enabled = !self.is_enabled;
+        }
+        scenes::Transition::None
+    }
+
+    fn draw(&self, is_selected: bool, properties: &DrawProperties, height: f32) {
+        let position = vec2(self.left, height + self.size * 0.5);
+        let position = screen::world_to_screen_offset(position + properties.position_offset);
+        let size = screen::pixels_per_unit() * self.size;
+        let color = if is_selected {
+            properties.selected_color
+        } else {
+            properties.unselected_color
+        };
+        shapes::draw_rectangle(position.x, position.y, size, size, color);
+
+        if self.is_enabled {
+            let position = position + vec2(size * 0.125, size * 0.125);
+            let size = size * 0.75;
+            shapes::draw_rectangle(position.x, position.y, size, size, properties.text_color);
+        }
+
+        let font_size = properties.font_size * screen::pixels_per_unit();
+        let dimensions = text::measure_text(self.text, None, font_size as u16, 1.0);
+        let position = position +
+            vec2(self.text_offset * screen::pixels_per_unit(), size * 0.5 + dimensions.height * 0.5);
+        text::draw_text(self.text, position.x, position.y, font_size, properties.unselected_color);
+    }
 }

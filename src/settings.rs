@@ -13,7 +13,7 @@ const PROPERTIES: DrawProperties = DrawProperties {
 
 
 pub struct SettingsScene {
-    menu: Menu<1>,
+    menu: Menu<3>,
     background: Background,
 }
 
@@ -21,6 +21,20 @@ impl SettingsScene {
     pub fn new() -> SettingsScene {
         SettingsScene {
             menu: Menu::new([
+                Box::new(Checkbox {
+                    text: "PARTICLES",
+                    size: 1.0,
+                    left: -2.0,
+                    text_offset: 1.5,
+                    is_enabled: true
+                }),
+                Box::new(Checkbox {
+                    text: "LIGHTING",
+                    size: 1.0,
+                    left: -2.0,
+                    text_offset: 1.5,
+                    is_enabled: true
+                }),
                 Box::new(Button {
                     text: "SAVE & EXIT",
                     size: vec2(4.0, 1.0),
