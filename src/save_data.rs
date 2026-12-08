@@ -2,7 +2,14 @@ use std::sync::Mutex;
 
 #[derive(Clone, Copy)]
 pub struct Data {
-    pub highscore: u64
+    pub highscore: u64,
+    pub settings: Settings
+}
+
+#[derive(Clone, Copy)]
+pub struct Settings {
+    pub particles: bool,
+    pub lighting: bool
 }
 
 static TEMP_DATA: Mutex<Data> = Mutex::new(Data::new());
@@ -10,7 +17,11 @@ static TEMP_DATA: Mutex<Data> = Mutex::new(Data::new());
 impl Data {
     pub const fn new() -> Data {
         Data {
-            highscore: 0
+            highscore: 0,
+            settings: Settings {
+                particles: true,
+                lighting: true
+            }
         }
     }
 

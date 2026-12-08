@@ -31,10 +31,10 @@ impl GameScene {
             background: Background::new(),
             player: Player::new(),
             bullet_manager: BulletManager::new(),
-            asteroid_manager: AsteroidManager::new(true),
+            save_data: Data::load().unwrap_or_default(),
+            asteroid_manager: AsteroidManager::new(),
             score_manager: ScoreManager::new(),
             hud: HUD::new(),
-            save_data: Data::load().unwrap_or_default()
         }
     }
 }
@@ -54,7 +54,8 @@ impl Scene for GameScene {
             return Transition::Add(Box::new(game_over::GameOverScene::new(
                         self.score_manager.score, self.save_data.highscore)))
         }
-        self.bullet_manager.update(delta, &mut self.asteroid_manager, &mut self.score_manager);
+        self.bullet_manager.update(delta, &mut self.asteroid_manager, &mut self.score_manager,
+            self.save_data.settings.particles);
         self.asteroid_manager.update(delta);
         self.score_manager.update(delta);
         if macroquad::input::is_key_pressed(macroquad::input::KeyCode::Escape) {
@@ -66,7 +67,7 @@ impl Scene for GameScene {
     fn draw(&self) {
         self.background.draw();
         self.bullet_manager.draw();
-        self.asteroid_manager.draw(&self.player, true);
+        self.asteroid_manager.draw(&self.player, self.save_data.settings.lighting);
         self.player.draw();
         self.hud.draw(&self.score_manager, &self.player);
     }

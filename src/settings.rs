@@ -1,6 +1,6 @@
 use macroquad::{color, math::*};
 
-use crate::{menus::*, scenes::{Scene, Transition}, screen::{Background}};
+use crate::{menus::*, save_data, scenes::{Scene, Transition}, screen::Background};
 
 const PROPERTIES: DrawProperties = DrawProperties {
     unselected_color: color::WHITE,
@@ -15,11 +15,12 @@ const PROPERTIES: DrawProperties = DrawProperties {
 pub struct SettingsScene {
     menu: Menu<3>,
     background: Background,
+    save_data: save_data::Data
 }
 
 impl SettingsScene {
     pub fn new() -> SettingsScene {
-        SettingsScene {
+        let mut result = SettingsScene {
             menu: Menu::new([
                 Box::new(Checkbox {
                     text: "PARTICLES",
@@ -42,13 +43,31 @@ impl SettingsScene {
                 }),
             ]),
             background: Background::new(),
-        }
+            save_data: save_data::Data::load().unwrap_or_default(),
+        };
+
+        let checkbox: &mut Checkbox = result.menu.items[0].as_any_mut().downcast_mut().unwrap();
+        checkbox.is_enabled = result.save_data.settings.particles;
+        let checkbox: &mut Checkbox = result.menu.items[1].as_any_mut().downcast_mut().unwrap();
+        checkbox.is_enabled = result.save_data.settings.lighting;
+        result
     }
 }
 
 impl Scene for SettingsScene {
     fn update(&mut self, _delta: f32) -> Transition {
-        return self.menu.update();
+        let result = self.menu.update();
+        if !matches!(result, Transition::None) {
+            let checkbox: &Checkbox = self.menu.items[0].as_any().downcast_ref().unwrap();
+            self.save_data.settings.particles = checkbox.is_enabled;
+            let checkbox: &Checkbox = self.menu.items[1].as_any().downcast_ref().unwrap();
+            self.save_data.settings.lighting = checkbox.is_enabled;
+            match self.save_data.save() {
+                Ok(_v) => {}
+                Err(_e) => println!("Failed to save data")
+            }
+        }
+        result
     }
 
     fn draw(&self) {

@@ -1,3 +1,5 @@
+use std::any::Any;
+
 use macroquad::{color, input::{self, KeyCode}, math::*, shapes, text};
 use crate::{screen, scenes};
 
@@ -68,7 +70,9 @@ pub struct DrawProperties {
 
 pub trait MenuItem {
     fn on_action(&mut self, action: Action) -> scenes::Transition;
-    fn draw(&self, is_selected: bool, properties: &DrawProperties, height:  f32);
+    fn draw(&self, is_selected: bool, properties: &DrawProperties, height: f32);
+    fn as_any(&self) -> &dyn Any;
+    fn as_any_mut(&mut self) -> &mut dyn Any;
 }
 
 pub struct Button {
@@ -101,6 +105,14 @@ impl MenuItem for Button {
         let dimensions = vec2(-dimensions.width, dimensions.height);
         let position = position + size * 0.5 + dimensions * 0.5;
         text::draw_text(self.text, position.x, position.y, font_size, properties.accent_color);
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+
+    fn as_any_mut(&mut self) -> &mut dyn Any {
+        self
     }
 }
 
@@ -142,5 +154,13 @@ impl MenuItem for Checkbox {
         let position = position + vec2(
             self.text_offset * screen::pixels_per_unit(), size * 0.5 + dimensions.height * 0.5);
         text::draw_text(self.text, position.x, position.y, font_size, properties.unselected_color);
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+
+    fn as_any_mut(&mut self) -> &mut dyn Any {
+        self
     }
 }

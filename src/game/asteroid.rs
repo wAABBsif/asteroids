@@ -53,17 +53,15 @@ pub struct AsteroidManager {
     particles: SwapArray<Particle, MAX_PARTICLE_COUNT>,
     wave_count: u64,
     break_sound: SoundHandle,
-    are_particles_enabled: bool
 }
 
 impl AsteroidManager {
-    pub fn new(are_particles_enabled: bool) -> AsteroidManager {
+    pub fn new() -> AsteroidManager {
         AsteroidManager {
             asteroids: SwapArray::default(),
             particles: SwapArray::default(),
             wave_count: 0,
             break_sound: SoundHandle::new("BREAK", BREAK_VOLUME),
-            are_particles_enabled: are_particles_enabled
         }
     }
 
@@ -121,7 +119,9 @@ impl AsteroidManager {
         self.create_asteroid(position, SPAWN_RADIUS);
     }
 
-    pub fn destroy_asteroid(&mut self, id: usize, score_manager: &mut ScoreManager) {
+    pub fn destroy_asteroid(&mut self, id: usize, score_manager: &mut ScoreManager,
+        are_particles_enabled: bool)
+    {
         let asteroid = &mut self.asteroids[id];
         score_manager.score += (asteroid.radius * SCORE_RADIUS_FACTOR).round() as u64;
         score_manager.score += score_manager.combo as u64 * SCORE_COMBO_FACTOR;
@@ -130,7 +130,7 @@ impl AsteroidManager {
         let radius = asteroid.radius;
         asteroid.position = Vec2::NAN;
         self.break_sound.play();
-        if self.are_particles_enabled {
+        if are_particles_enabled {
             for _i in 0..(radius.powi(2) * PARTICLE_RADIUS_SQRT_RATIO) as usize {
                 self.create_particle(position, radius);
             }
