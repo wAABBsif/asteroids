@@ -52,16 +52,18 @@ pub struct AsteroidManager {
     asteroids: SwapArray<Asteroid, MAX_COUNT>,
     particles: SwapArray<Particle, MAX_PARTICLE_COUNT>,
     wave_count: u64,
-    break_sound: SoundHandle
+    break_sound: SoundHandle,
+    are_particles_enabled: bool
 }
 
 impl AsteroidManager {
-    pub fn new() -> AsteroidManager {
+    pub fn new(are_particles_enabled: bool) -> AsteroidManager {
         AsteroidManager {
             asteroids: SwapArray::default(),
             particles: SwapArray::default(),
             wave_count: 0,
-            break_sound: SoundHandle::new("BREAK", BREAK_VOLUME)
+            break_sound: SoundHandle::new("BREAK", BREAK_VOLUME),
+            are_particles_enabled: are_particles_enabled
         }
     }
 
@@ -79,9 +81,9 @@ impl AsteroidManager {
         }
     }
 
-    pub fn draw(&self, player: &Player) {
+    pub fn draw(&self, player: &Player, is_lighting_enabled: bool) {
         for a in &self.asteroids {
-            a.draw(player);
+            a.draw(player, is_lighting_enabled);
         }
         for p in &self.particles {
             p.draw();
@@ -128,8 +130,10 @@ impl AsteroidManager {
         let radius = asteroid.radius;
         asteroid.position = Vec2::NAN;
         self.break_sound.play();
-        for _i in 0..(radius.powi(2) * PARTICLE_RADIUS_SQRT_RATIO) as usize {
-            self.create_particle(position, radius);
+        if self.are_particles_enabled {
+            for _i in 0..(radius.powi(2) * PARTICLE_RADIUS_SQRT_RATIO) as usize {
+                self.create_particle(position, radius);
+            }
         }
         if radius <= MIN_RADIUS {
             return;
@@ -197,22 +201,22 @@ impl Asteroid {
         world::handle_edge_behavior(self, self.position, self.radius);
     }
 
-    pub fn draw(&self, player: &Player) {
+    pub fn draw(&self, player: &Player, is_lighting_enabled: bool) {
         let pt_count = POLYGON_COUNT;
         for i in 0..pt_count {
             let player_dir = (player.position - self.position).normalize();
             let normal = Vec2::from_angle((i as f32) / (pt_count as f32) * 2.0 * PI);
             let dist = player.position.distance(self.position);
-            let lightness = if player.is_active {
-                (normal.dot(player_dir) + 1.0) * 0.5 / dist.sqrt()
+            let color = if player.is_active && is_lighting_enabled {
+                let lightness = (normal.dot(player_dir) + 1.0) * 0.5 / dist.sqrt();
+                macroquad::color::Color {
+                    r: DARK_COLOR.r + (BRIGHT_COLOR.r - DARK_COLOR.r) * lightness,
+                    g: DARK_COLOR.g + (BRIGHT_COLOR.g - DARK_COLOR.g) * lightness,
+                    b: DARK_COLOR.b + (BRIGHT_COLOR.b - DARK_COLOR.b) * lightness,
+                    a: 1.0
+                }
             } else {
-                0.0
-            };
-            let color = macroquad::color::Color {
-                r: DARK_COLOR.r + (BRIGHT_COLOR.r - DARK_COLOR.r) * lightness,
-                g: DARK_COLOR.g + (BRIGHT_COLOR.g - DARK_COLOR.g) * lightness,
-                b: DARK_COLOR.b + (BRIGHT_COLOR.b - DARK_COLOR.b) * lightness,
-                a: 1.0
+                DARK_COLOR
             };
             self.shape.draw_triangle(self.position, self.radius, pt_count, i, color);
         }

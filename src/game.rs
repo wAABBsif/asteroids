@@ -31,7 +31,7 @@ impl GameScene {
             background: Background::new(),
             player: Player::new(),
             bullet_manager: BulletManager::new(),
-            asteroid_manager: AsteroidManager::new(),
+            asteroid_manager: AsteroidManager::new(true),
             score_manager: ScoreManager::new(),
             hud: HUD::new(),
             save_data: Data::load().unwrap_or_default()
@@ -66,7 +66,7 @@ impl Scene for GameScene {
     fn draw(&self) {
         self.background.draw();
         self.bullet_manager.draw();
-        self.asteroid_manager.draw(&self.player);
+        self.asteroid_manager.draw(&self.player, true);
         self.player.draw();
         self.hud.draw(&self.score_manager, &self.player);
     }
