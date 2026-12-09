@@ -27,7 +27,7 @@ This file contains the list of stuff there still is to do.
 - [x] Add options menu
 - [x] Add menu after death
 - [x] Store highscore
-- [ ] Add options to menu
+- [x] Add options to menu
 - [ ] Store persistent savedata
 
 ## Audio/Visual

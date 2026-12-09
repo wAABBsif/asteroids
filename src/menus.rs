@@ -3,6 +3,8 @@ use std::any::Any;
 use macroquad::{color, input::{self, KeyCode}, math::*, shapes, text};
 use crate::{screen, scenes};
 
+const BORDER: f32 = 0.25;
+
 pub struct Menu<const N: usize> {
     selected_index: usize,
     pub items: [Box<dyn MenuItem>; N]
@@ -144,8 +146,9 @@ impl MenuItem for Checkbox {
         shapes::draw_rectangle(position.x, position.y, size, size, color);
 
         if self.is_enabled {
-            let position = position + vec2(size * 0.125, size * 0.125);
-            let size = size * 0.75;
+            let border = screen::pixels_per_unit() * BORDER;
+            let position = position + border / 2.0;
+            let size = size - border;
             shapes::draw_rectangle(position.x, position.y, size, size, properties.accent_color);
         }
 
@@ -153,6 +156,58 @@ impl MenuItem for Checkbox {
         let dimensions = text::measure_text(self.text, None, font_size as u16, 1.0);
         let position = position + vec2(
             self.text_offset * screen::pixels_per_unit(), size * 0.5 + dimensions.height * 0.5);
+        text::draw_text(self.text, position.x, position.y, font_size, properties.unselected_color);
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+
+    fn as_any_mut(&mut self) -> &mut dyn Any {
+        self
+    }
+}
+
+pub struct Slider {
+    pub text: &'static str,
+    pub size: Vec2,
+    pub left: f32,
+    pub text_offset: f32,
+    pub value: f32,
+    pub step: f32,
+}
+
+impl MenuItem for Slider {
+    fn on_action(&mut self, action: Action) -> scenes::Transition {
+        if matches!(action, Action::Right) {
+            self.value = (self.value + self.step).min(1.0);
+        }
+        if matches!(action, Action::Left) {
+            self.value = (self.value - self.step).max(0.0);
+        }
+        scenes::Transition::None
+    }
+
+    fn draw(&self, is_selected: bool, properties: &DrawProperties, height: f32) {
+        let position = vec2(self.left, height + self.size.y * 0.5);
+        let position = screen::world_to_screen_offset(position + properties.position_offset);
+        let size = screen::world_to_screen(self.size);
+        let color = if is_selected {
+            properties.selected_color
+        } else {
+            properties.unselected_color
+        };
+        shapes::draw_rectangle(position.x, position.y, size.x, size.y, color);
+        let border = screen::pixels_per_unit() * BORDER;
+        let filled_size = size - border;
+        let filled_position = position + (size - filled_size) / 2.0;
+        shapes::draw_rectangle(filled_position.x, filled_position.y,
+            filled_size.x * self.value, filled_size.y, properties.accent_color);
+
+        let font_size = properties.font_size * screen::pixels_per_unit();
+        let dimensions = text::measure_text(self.text, None, font_size as u16, 1.0);
+        let position = position + vec2(
+            self.text_offset * screen::pixels_per_unit(), size.y * 0.5 + dimensions.height * 0.5);
         text::draw_text(self.text, position.x, position.y, font_size, properties.unselected_color);
     }
 

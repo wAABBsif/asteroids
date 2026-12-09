@@ -13,7 +13,7 @@ const PROPERTIES: DrawProperties = DrawProperties {
 
 
 pub struct SettingsScene {
-    menu: Menu<3>,
+    menu: Menu<4>,
     background: Background,
     save_data: save_data::Data
 }
@@ -36,6 +36,14 @@ impl SettingsScene {
                     text_offset: 1.5,
                     is_enabled: true
                 }),
+                Box::new(Slider {
+                    text: "VOLUME",
+                    size: vec2(3.0, 1.0),
+                    left: -4.0,
+                    text_offset: 3.5,
+                    value: 0.0,
+                    step: 0.1
+                }),
                 Box::new(Button {
                     text: "SAVE & EXIT",
                     size: vec2(4.0, 1.0),
@@ -50,6 +58,8 @@ impl SettingsScene {
         checkbox.is_enabled = result.save_data.settings.particles;
         let checkbox: &mut Checkbox = result.menu.items[1].as_any_mut().downcast_mut().unwrap();
         checkbox.is_enabled = result.save_data.settings.lighting;
+        let slider: &mut Slider = result.menu.items[2].as_any_mut().downcast_mut().unwrap();
+        slider.value = result.save_data.settings.volume;
         result
     }
 }
@@ -62,6 +72,8 @@ impl Scene for SettingsScene {
             self.save_data.settings.particles = checkbox.is_enabled;
             let checkbox: &Checkbox = self.menu.items[1].as_any().downcast_ref().unwrap();
             self.save_data.settings.lighting = checkbox.is_enabled;
+            let slider: &Slider = self.menu.items[2].as_any().downcast_ref().unwrap();
+            self.save_data.settings.volume = slider.value;
             match self.save_data.save() {
                 Ok(_v) => {}
                 Err(_e) => println!("Failed to save data")

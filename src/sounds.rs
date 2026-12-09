@@ -4,6 +4,16 @@ use macroquad::audio::{self, Sound};
 static SFX_COLLECTION: LazyLock<Mutex<HashMap<&str, Sound>>> =
     LazyLock::new(|| Mutex::new(HashMap::new()));
 
+static GLOBAL_VOLUME: Mutex<f32> = Mutex::new(1.0);
+
+pub fn set_global_volume(volume: f32) {
+    *GLOBAL_VOLUME.lock().unwrap() = volume;
+}
+
+pub fn get_global_volume() -> f32 {
+    *GLOBAL_VOLUME.lock().unwrap()
+}
+
 pub struct SoundHandle {
     sound: Option<Sound>,
     volume: f32,
@@ -33,7 +43,8 @@ impl SoundHandle {
             return
         }
         let sound = self.sound.as_ref().unwrap();
-        audio::play_sound(sound, audio::PlaySoundParams { looped: false, volume: self.volume });
+        let volume = self.volume * get_global_volume();
+        audio::play_sound(sound, audio::PlaySoundParams { looped: false, volume: volume });
     }
 
     pub fn start(&mut self) {
@@ -44,7 +55,8 @@ impl SoundHandle {
             return
         }
         let sound = self.sound.as_ref().unwrap();
-        audio::play_sound(sound, audio::PlaySoundParams { looped: true, volume: self.volume });
+        let volume = self.volume * get_global_volume();
+        audio::play_sound(sound, audio::PlaySoundParams { looped: true, volume: volume });
         self.has_started = true;
     }
 
@@ -66,6 +78,7 @@ impl SoundHandle {
             return
         }
         let sound = self.sound.as_ref().unwrap();
+        let volume = volume * get_global_volume();
         audio::set_sound_volume(sound, volume);
     }
 
