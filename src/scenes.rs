@@ -3,10 +3,10 @@ pub struct GlobalState {
 }
 
 pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
-    let mut state = initialize().await?;
+    let mut state = initialize()?;
     let mut is_quit_requested = false;
     while !macroquad::input::is_quit_requested() && !is_quit_requested {
-        is_quit_requested = update(&mut state, macroquad::time::get_frame_time()).await?;
+        is_quit_requested = update(&mut state, macroquad::time::get_frame_time())?;
         draw(&mut state).await?;
     }
     terminate(&mut state)?;
@@ -14,7 +14,7 @@ pub async fn run() -> Result<(), Box<dyn std::error::Error>> {
     Ok(())
 }
 
-async fn initialize() -> Result<GlobalState, Box<dyn std::error::Error>> {
+fn initialize() -> Result<GlobalState, Box<dyn std::error::Error>> {
     println!("Initializing Asteroids");
 
     //handle program termination manually
@@ -35,8 +35,7 @@ async fn initialize() -> Result<GlobalState, Box<dyn std::error::Error>> {
     })
 }
 
-async fn update(state: &mut GlobalState, delta: f32)
-    -> Result<bool, Box<dyn std::error::Error>>
+fn update(state: &mut GlobalState, delta: f32) -> Result<bool, Box<dyn std::error::Error>>
 {
     let scene = state.scenes.last_mut();
     if scene.is_none() {

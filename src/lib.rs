@@ -12,7 +12,7 @@ pub mod pause;
 pub mod game_over;
 pub mod save_data;
 
-fn move_toward<T>(curr: T, dest: T, delta: T) -> T
+pub fn move_toward<T>(curr: T, dest: T, delta: T) -> T
     where T: Copy + PartialOrd + std::ops::Add<Output = T> + std::ops::Sub<Output = T>
 {
     if curr < dest {
@@ -30,7 +30,7 @@ fn move_toward<T>(curr: T, dest: T, delta: T) -> T
     }
 }
 
-fn run_async<F: Future>(future: F) -> F::Output {
+pub fn run_async<F: Future>(future: F) -> F::Output {
     let mut future = pin!(future);
     let waker = Waker::from(std::sync::Arc::new(AsyncWaker(std::thread::current())));
     let mut context = Context::from_waker(&waker);
