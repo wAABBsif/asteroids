@@ -56,12 +56,12 @@ pub struct AsteroidManager {
 }
 
 impl AsteroidManager {
-    pub fn new() -> AsteroidManager {
+    pub fn new(volume: f32) -> AsteroidManager {
         AsteroidManager {
             asteroids: SwapArray::default(),
             particles: SwapArray::default(),
             wave_count: 0,
-            break_sound: SoundHandle::new("BREAK", BREAK_VOLUME),
+            break_sound: SoundHandle::new("res/break.wav", BREAK_VOLUME * volume),
         }
     }
 

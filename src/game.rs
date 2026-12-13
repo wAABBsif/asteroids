@@ -27,14 +27,15 @@ pub struct GameScene {
 
 impl GameScene {
     pub fn new() -> GameScene {
+        let save_data = Data::load().unwrap_or_default();
         GameScene {
             background: Background::new(),
-            player: Player::new(),
+            player: Player::new(save_data.settings.volume),
             bullet_manager: BulletManager::new(),
-            save_data: Data::load().unwrap_or_default(),
-            asteroid_manager: AsteroidManager::new(),
+            asteroid_manager: AsteroidManager::new(save_data.settings.volume),
             score_manager: ScoreManager::new(),
             hud: HUD::new(),
+            save_data: save_data,
         }
     }
 }
@@ -42,7 +43,7 @@ impl GameScene {
 impl Scene for GameScene {
     fn update(&mut self, delta: f32) -> Transition {
         let is_player_alive = self.player.update(delta, &mut self.bullet_manager,
-            &mut self.asteroid_manager);
+            &mut self.asteroid_manager, self.save_data.settings.volume);
         if !is_player_alive {
             if self.save_data.highscore < self.score_manager.score {
                 self.save_data.highscore = self.score_manager.score

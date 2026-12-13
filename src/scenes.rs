@@ -1,5 +1,3 @@
-use crate::sounds::self;
-
 pub struct GlobalState {
     scenes: Vec<Box<dyn Scene>>
 }
@@ -29,14 +27,11 @@ async fn initialize() -> Result<GlobalState, Box<dyn std::error::Error>> {
     let time = time.as_secs();
     macroquad::rand::srand(time);
 
-    println!("Loading sounds");
-    sounds::load_sfx().await?;
-
     println!("Initializing game scene");
     let scenes: Vec<Box<dyn Scene>> = vec![Box::new(crate::main_menu::MainMenuScene::new())];
 
     Ok(GlobalState {
-        scenes: scenes
+        scenes: scenes,
     })
 }
 

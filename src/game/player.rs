@@ -54,7 +54,7 @@ pub struct Player {
 }
 
 impl Player {
-    pub fn new() -> Player {
+    pub fn new(volume: f32) -> Player {
         Player {
             is_active: true,
             lives: INITIAL_LIVES,
@@ -70,8 +70,8 @@ impl Player {
                 pts: CircleArray::new([Vec2::NAN; TRAIL_LENGTH]),
                 timer: 0.0,
             },
-            thrust_sound: SoundHandle::new("THRUST", 0.0),
-            shoot_sound: SoundHandle::new("SHOOT", SHOOT_VOLUME)
+            thrust_sound: SoundHandle::new("res/thrust.wav", 0.0),
+            shoot_sound: SoundHandle::new("res/shoot.wav", SHOOT_VOLUME * volume)
         }
     }
 
@@ -80,20 +80,20 @@ impl Player {
         self.is_active = false;
     }
 
-    pub fn respawn(&mut self) {
+    pub fn respawn(&mut self, volume: f32) {
         let lives = self.lives - 1;
-        *self = Player::new();
+        *self = Player::new(volume);
         self.timer = INVINCIBILITY_TIME;
         self.lives = lives;
     }
 
     pub fn update(&mut self, delta: f32, bullet_manager: &mut BulletManager,
-        asteroid_manager: &mut AsteroidManager) -> bool
+        asteroid_manager: &mut AsteroidManager, volume: f32) -> bool
     {
         let result = if self.is_active {
-            self.handle_active(delta, bullet_manager, asteroid_manager)
+            self.handle_active(delta, bullet_manager, asteroid_manager, volume)
         } else {
-            self.handle_inactive(delta)
+            self.handle_inactive(delta, volume)
         };
         self.trail.update(delta, self.position - self.up_direction() * HEIGHT * self.scale,
             self.velocity, self.is_accelerating);
@@ -101,7 +101,7 @@ impl Player {
     }
 
     fn handle_active(&mut self, delta: f32, bullet_manager: &mut BulletManager,
-        asteroid_manager: &mut AsteroidManager) -> bool
+        asteroid_manager: &mut AsteroidManager, volume: f32) -> bool
     {
         self.handle_rotation();
         self.handle_movement(delta);
@@ -109,18 +109,18 @@ impl Player {
         self.handle_shooting(bullet_manager);
         self.handle_collision(asteroid_manager);
         self.handle_respawning(delta); 
-        self.handle_thrust_sound(delta);
+        self.handle_thrust_sound(delta, volume);
         true
     }
 
-    fn handle_inactive(&mut self, delta: f32) -> bool
+    fn handle_inactive(&mut self, delta: f32, volume: f32) -> bool
     {
         self.timer -= delta;
         if self.timer <= 0.0 {
             if self.lives <= 0 {
                 return false;
             }
-            self.respawn();
+            self.respawn(volume);
         }
         self.angular_velocity = DEATH_ANGULAR_VELOCITY;
         self.velocity.y += DEATH_GRAVITY * delta;
@@ -189,12 +189,12 @@ impl Player {
         }
     }
 
-    fn handle_thrust_sound(&mut self, delta: f32) {
+    fn handle_thrust_sound(&mut self, delta: f32, volume: f32) {
         self.thrust_sound.start();
         if self.is_accelerating {
             let delta = THRUST_FADE_IN_SPEED * delta;
             self.thrust_sound.set_volume(move_toward(self.thrust_sound.get_volume(),
-                THRUST_VOLUME, delta));
+                THRUST_VOLUME * volume, delta));
         } else {
             let delta = THRUST_FADE_OUT_SPEED * delta;
             self.thrust_sound.set_volume(move_toward(self.thrust_sound.get_volume(), 0.0, delta));

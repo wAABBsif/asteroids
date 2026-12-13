@@ -74,7 +74,7 @@ impl<T, const N: usize> IntoIterator for SwapArray<T, N> {
     type IntoIter = iter::Take<std::array::IntoIter<T, N>>;
 
     fn into_iter(self) -> Self::IntoIter {
-        self.items.into_iter().take(N)
+        (*self.items).into_iter().take(N)
     }
 }
 

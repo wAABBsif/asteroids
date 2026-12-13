@@ -35,7 +35,6 @@ impl Data {
 
     pub fn load() -> Result<Data, Box<dyn std::error::Error>> {
         let temp_data = TEMP_DATA.lock()?;
-        crate::sounds::set_global_volume(temp_data.settings.volume);
         Ok(temp_data.clone())
     }
 }
