@@ -6,39 +6,12 @@ pub struct SoundHandle {
     has_started: bool,
 }
 
-struct SoundThreadWaker {
-    thread: std::thread::Thread
-}
-
-impl std::task::Wake for SoundThreadWaker {
-    fn wake(self: std::sync::Arc<Self>) {
-        self.thread.unpark();
-    }
-}
-
-impl SoundThreadWaker {
-    fn new() -> SoundThreadWaker {
-        SoundThreadWaker {
-            thread: std::thread::current()
-        }
-    }
-}
-
 impl SoundHandle {
     pub fn new(path: &str, volume: f32) -> SoundHandle
     {
         println!("Loading sound {}", path);
-        let mut future = std::pin::pin!(audio::load_sound(path));
-        let waker = std::task::Waker::from(std::sync::Arc::new(SoundThreadWaker::new()));
-        let mut context = std::task::Context::from_waker(&waker);
-        let sound = loop {
-            match future.as_mut().poll(&mut context) {
-                std::task::Poll::Ready(output) => break output,
-                std::task::Poll::Pending => std::thread::park()
-            }
-        }.ok();
         SoundHandle {
-            sound: sound,
+            sound: crate::run_async(audio::load_sound(path)).ok(),
             volume: volume,
             has_started: false
         }
