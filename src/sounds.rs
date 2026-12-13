@@ -10,6 +10,10 @@ impl SoundHandle {
     pub fn new(path: &str, volume: f32) -> SoundHandle
     {
         println!("Loading sound {}", path);
+        let sound = crate::run_async(audio::load_sound(path)).ok();
+        if !sound.is_some() {
+            println!("Could not find sound {}", path);
+        }
         SoundHandle {
             sound: crate::run_async(audio::load_sound(path)).ok(),
             volume: volume,
