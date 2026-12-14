@@ -28,7 +28,7 @@ This file contains the list of stuff there still is to do.
 - [x] Add menu after death
 - [x] Store highscore
 - [x] Add options to menu
-- [ ] Store persistent savedata
+- [x] Store persistent savedata
 
 ## Audio/Visual
 - [x] Give asteroids more distinct looks

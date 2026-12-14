@@ -8,3 +8,5 @@ macroquad = {
     version = "0.4.16",
     features = ["audio"]
 }
+postcard = { version = "1.2.0", features = ["use-std"] }
+serde = { version = "1.0.230", features = ["derive"] }

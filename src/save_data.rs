@@ -1,19 +1,20 @@
-use std::sync::Mutex;
+use std::{fs::File, io::{BufReader, BufWriter, Read, Write}};
+use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Copy)]
+const SAVE_FILE_NAME: &str = "data.sav";
+
+#[derive(Deserialize, Serialize, Clone, Copy)]
 pub struct Data {
     pub highscore: u64,
     pub settings: Settings
 }
 
-#[derive(Clone, Copy)]
+#[derive(Deserialize, Serialize, Clone, Copy)]
 pub struct Settings {
     pub particles: bool,
     pub lighting: bool,
     pub volume: f32
 }
-
-static TEMP_DATA: Mutex<Data> = Mutex::new(Data::new());
 
 impl Data {
     pub const fn new() -> Data {
@@ -28,14 +29,23 @@ impl Data {
     }
 
     pub fn save(&self) -> Result<(), Box<dyn std::error::Error>> {
-        let mut temp_data = TEMP_DATA.lock()?;
-        *temp_data = self.clone();
+        let file = File::create(SAVE_FILE_NAME)?;
+        let mut writer = BufWriter::new(file);
+        let bytes: Vec<u8> = postcard::to_stdvec(&self)?;
+        writer.write_all(&bytes)?;
+        writer.flush()?;
+
         Ok(())
     }
 
     pub fn load() -> Result<Data, Box<dyn std::error::Error>> {
-        let temp_data = TEMP_DATA.lock()?;
-        Ok(temp_data.clone())
+        let file = File::open(SAVE_FILE_NAME)?;
+        let mut reader = BufReader::new(file);
+        let mut bytes: Vec<u8> = vec![];
+        reader.read_to_end(&mut bytes)?;
+        let data: Data = postcard::from_bytes(&bytes)?;
+
+        Ok(data)
     }
 }
 
