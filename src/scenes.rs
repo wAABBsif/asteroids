@@ -1,3 +1,5 @@
+use crate::menus;
+
 pub struct GlobalState {
     scenes: Vec<Box<dyn Scene>>
 }
@@ -28,7 +30,7 @@ fn initialize() -> Result<GlobalState, Box<dyn std::error::Error>> {
     macroquad::rand::srand(time);
 
     println!("Initializing game scene");
-    let scenes: Vec<Box<dyn Scene>> = vec![Box::new(crate::main_menu::MainMenuScene::new())];
+    let scenes: Vec<Box<dyn Scene>> = vec![Box::new(menus::main_menu::MainMenuScene::new())];
 
     Ok(GlobalState {
         scenes: scenes,

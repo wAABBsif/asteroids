@@ -5,11 +5,7 @@ pub mod sounds;
 pub mod menus;
 pub mod screen;
 pub mod scenes;
-pub mod main_menu;
-pub mod settings;
 pub mod game;
-pub mod pause;
-pub mod game_over;
 pub mod save_data;
 
 pub fn move_toward<T>(curr: T, dest: T, delta: T) -> T

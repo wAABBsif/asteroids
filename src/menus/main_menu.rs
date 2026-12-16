@@ -1,6 +1,6 @@
 use macroquad::{color, math::*};
 
-use crate::{game, menus::*, save_data, scenes::{Scene, Transition}, screen::{self, Background}, settings};
+use crate::{game, menus::*, save_data, scenes::{Scene, Transition}, screen::{self, Background}};
 
 const TITLE: &str = "Asteroids";
 const TITLE_FONT_SIZE: f32 = 1.5;
@@ -60,17 +60,20 @@ impl Scene for MainMenuScene {
 
     fn draw(&self) {
         self.background.draw();
+
         let font_size = TITLE_FONT_SIZE * screen::pixels_per_unit();
         let dimensions = macroquad::text::measure_text(TITLE, None, font_size as u16, 1.0);
         let dimensions = vec2(-dimensions.width, dimensions.height);
         let position = screen::world_to_screen_offset(vec2(0.0, TITLE_HEIGHT)) + dimensions * 0.5;
         macroquad::text::draw_text(TITLE, position.x, position.y, font_size, TEXT_COLOR);
+
         let text = &format!("HIGH SCORE: {}", self.save_data.highscore);
         let font_size = SCORE_FONT_SIZE * screen::pixels_per_unit();
         let dimensions = macroquad::text::measure_text(text, None, font_size as u16, 1.0);
         let dimensions = vec2(-dimensions.width, dimensions.height);
         let position = screen::world_to_screen_offset(vec2(0.0, SCORE_HEIGHT)) + dimensions * 0.5;
         macroquad::text::draw_text(text, position.x, position.y, font_size, TEXT_COLOR);
+
         self.menu.draw(&PROPERTIES);
     }
 }

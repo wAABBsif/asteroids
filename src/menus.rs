@@ -1,3 +1,8 @@
+pub mod game_over;
+pub mod main_menu;
+pub mod pause;
+pub mod settings;
+
 use std::any::Any;
 
 use macroquad::{color, input::{self, KeyCode}, math::*, shapes, text};

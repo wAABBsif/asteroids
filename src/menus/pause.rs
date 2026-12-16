@@ -1,6 +1,6 @@
 use macroquad::{color, input::{self, KeyCode}, math::*, shapes};
 
-use crate::{game, main_menu, menus::*, scenes::{Scene, Transition}};
+use crate::{game, menus::*, scenes::{Scene, Transition}};
 
 const BACKGROUND_COLOR: color::Color = color::BLACK.with_alpha(0.7);
 const PROPERTIES: DrawProperties = DrawProperties {

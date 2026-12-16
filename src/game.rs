@@ -13,7 +13,7 @@ use asteroid::AsteroidManager;
 use score::ScoreManager;
 use hud::HUD;
 
-use crate::{game_over, save_data::Data, scenes::{Scene, Transition}, screen::Background};
+use crate::{menus::self, save_data::Data, scenes::{Scene, Transition}, screen::Background};
 
 pub struct GameScene {
     pub background: Background,
@@ -52,7 +52,7 @@ impl Scene for GameScene {
                 Ok(_v) => {}
                 Err(_e) => println!("Failed to save data")
             }
-            return Transition::Add(Box::new(game_over::GameOverScene::new(
+            return Transition::Add(Box::new(menus::game_over::GameOverScene::new(
                         self.score_manager.score, self.save_data.highscore)))
         }
         self.bullet_manager.update(delta, &mut self.asteroid_manager, &mut self.score_manager,
@@ -60,7 +60,7 @@ impl Scene for GameScene {
         self.asteroid_manager.update(delta);
         self.score_manager.update(delta);
         if macroquad::input::is_key_pressed(macroquad::input::KeyCode::Escape) {
-            return Transition::Add(Box::new(crate::pause::PauseScene::new()))
+            return Transition::Add(Box::new(menus::pause::PauseScene::new()))
         }
         Transition::None
     }
