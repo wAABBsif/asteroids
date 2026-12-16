@@ -41,8 +41,11 @@ This file contains the list of stuff there still is to do.
 - [x] Add ship noises
 - [x] Add bullet noises
 - [x] Add asteroid noises
-- [ ] Add miscellaneous/meta sound effects
+- [x] Add miscellaneous/meta sound effects
 
 ## Extra
-- [ ] Add scene transitions
+- [ ] More organized GameObject system
+- [ ] Overhaul UI system
+- [ ] Improved lighting system
 - [ ] Add camera shake
+- [ ] Stop using macroquad
