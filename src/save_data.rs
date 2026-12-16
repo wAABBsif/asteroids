@@ -1,5 +1,8 @@
 use std::{fs::File, io::{BufReader, BufWriter, Read, Write}};
+
 use serde::{Deserialize, Serialize};
+
+use crate::scenes;
 
 const SAVE_FILE_NAME: &str = "data.sav";
 
@@ -44,6 +47,8 @@ impl Data {
         let mut bytes: Vec<u8> = vec![];
         reader.read_to_end(&mut bytes)?;
         let data: Data = postcard::from_bytes(&bytes)?;
+
+        scenes::menus::set_sound_volume(data.settings.volume);
 
         Ok(data)
     }

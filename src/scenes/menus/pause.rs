@@ -1,6 +1,6 @@
 use macroquad::{color, input::{self, KeyCode}, math::*, shapes};
 
-use crate::scenes::{game, menus::*, Scene, Transition};
+use crate::scenes::{Scene, Transition, game, menus::{self, *}};
 
 const BACKGROUND_COLOR: color::Color = color::BLACK.with_alpha(0.7);
 const PROPERTIES: DrawProperties = DrawProperties {
@@ -18,6 +18,7 @@ pub struct PauseScene {
 
 impl PauseScene {
     pub fn new() -> PauseScene {
+        menus::ACTION_SOUND.lock().unwrap().play();
         PauseScene {
             menu: Menu::new([
                 Box::new(Button {
@@ -43,6 +44,7 @@ impl PauseScene {
 impl Scene for PauseScene {
     fn update(&mut self, _delta: f32) -> Transition {
         if input::is_key_pressed(KeyCode::Escape) {
+            menus::ACTION_SOUND.lock().unwrap().play();
             return Transition::Remove
         }
         return self.menu.update();

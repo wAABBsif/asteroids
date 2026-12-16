@@ -3,13 +3,15 @@ pub mod main_menu;
 pub mod pause;
 pub mod settings;
 
-use std::any::Any;
+use std::{any::Any, sync::Mutex};
 
 use macroquad::{color, input::{self, KeyCode}, math::*, shapes, text};
 
-use crate::{screen, scenes};
+use crate::{scenes, screen, sounds};
 
 const BORDER: f32 = 0.25;
+pub static NAVIGATE_SOUND: Mutex<sounds::SoundHandle> = Mutex::new(sounds::SoundHandle::default());
+pub static ACTION_SOUND: Mutex<sounds::SoundHandle> = Mutex::new(sounds::SoundHandle::default());
 
 pub struct Menu<const N: usize> {
     selected_index: usize,
@@ -18,9 +20,17 @@ pub struct Menu<const N: usize> {
 
 impl<const N: usize> Menu<N> {
     pub fn new(items: [Box<dyn MenuItem>; N]) -> Menu<N> {
+        let mut nav_snd = NAVIGATE_SOUND.lock().unwrap();
+        if !nav_snd.is_valid() {
+            *nav_snd = sounds::SoundHandle::new("res/navigate.wav", 1.0);
+        }
+        let mut act_snd = ACTION_SOUND.lock().unwrap();
+        if !act_snd.is_valid() {
+            *act_snd = sounds::SoundHandle::new("res/action.wav", 1.0);
+        }
         Menu {
             selected_index: 0,
-            items: items
+            items: items,
         }
     }
 
@@ -61,6 +71,11 @@ impl<const N: usize> Menu<N> {
     }
 }
 
+pub fn set_sound_volume(volume: f32) {
+    NAVIGATE_SOUND.lock().unwrap().set_volume(volume);
+    ACTION_SOUND.lock().unwrap().set_volume(volume);
+}
+
 pub enum Action {
     Press,
     Left,
@@ -92,6 +107,7 @@ pub struct Button {
 impl MenuItem for Button {
     fn on_action(&mut self, action: Action) -> scenes::Transition {
         if matches!(action, Action::Press) {
+            ACTION_SOUND.lock().unwrap().play();
             return (self.press_action)()
         }
         scenes::Transition::None
@@ -135,6 +151,7 @@ pub struct Checkbox {
 impl MenuItem for Checkbox {
     fn on_action(&mut self, action: Action) -> scenes::Transition {
         if matches!(action, Action::Press) {
+            NAVIGATE_SOUND.lock().unwrap().play();
             self.is_enabled = !self.is_enabled;
         }
         scenes::Transition::None
@@ -186,9 +203,15 @@ pub struct Slider {
 impl MenuItem for Slider {
     fn on_action(&mut self, action: Action) -> scenes::Transition {
         if matches!(action, Action::Right) {
+            if self.value < 1.0 {
+                NAVIGATE_SOUND.lock().unwrap().play();
+            }
             self.value = (self.value + self.step).min(1.0);
         }
         if matches!(action, Action::Left) {
+            if self.value > 0.0 {
+                NAVIGATE_SOUND.lock().unwrap().play();
+            }
             self.value = (self.value - self.step).max(0.0);
         }
         scenes::Transition::None

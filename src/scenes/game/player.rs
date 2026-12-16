@@ -68,8 +68,8 @@ impl Player {
                 pts: CircleArray::new([Vec2::NAN; TRAIL_LENGTH]),
                 timer: 0.0,
             },
-            thrust_sound: SoundHandle::new("res/thrust.wav", 0.0, true),
-            shoot_sound: SoundHandle::new("res/shoot.wav", SHOOT_VOLUME * volume, false)
+            thrust_sound: SoundHandle::new("res/thrust.wav", 0.0),
+            shoot_sound: SoundHandle::new("res/shoot.wav", SHOOT_VOLUME * volume)
         }
     }
 

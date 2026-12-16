@@ -66,14 +66,17 @@ impl SettingsScene {
 
 impl Scene for SettingsScene {
     fn update(&mut self, _delta: f32) -> Transition {
+        let checkbox: &Checkbox = self.menu.items[0].as_any().downcast_ref().unwrap();
+        self.save_data.settings.particles = checkbox.is_enabled;
+        let checkbox: &Checkbox = self.menu.items[1].as_any().downcast_ref().unwrap();
+        self.save_data.settings.lighting = checkbox.is_enabled;
+        let slider: &Slider = self.menu.items[2].as_any().downcast_ref().unwrap();
+        self.save_data.settings.volume = slider.value;
+
         let result = self.menu.update();
+        scenes::menus::set_sound_volume(self.save_data.settings.volume);
+
         if !matches!(result, Transition::None) {
-            let checkbox: &Checkbox = self.menu.items[0].as_any().downcast_ref().unwrap();
-            self.save_data.settings.particles = checkbox.is_enabled;
-            let checkbox: &Checkbox = self.menu.items[1].as_any().downcast_ref().unwrap();
-            self.save_data.settings.lighting = checkbox.is_enabled;
-            let slider: &Slider = self.menu.items[2].as_any().downcast_ref().unwrap();
-            self.save_data.settings.volume = slider.value;
             match self.save_data.save() {
                 Ok(_v) => {}
                 Err(_e) => println!("Failed to save data")
