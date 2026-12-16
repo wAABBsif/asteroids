@@ -1,6 +1,6 @@
 use macroquad::{color, math::*};
 
-use crate::{menus::*, save_data, scenes::{Scene, Transition}, screen::Background};
+use crate::{save_data, scenes::{menus::*, Scene, Transition}, screen::Background};
 
 const PROPERTIES: DrawProperties = DrawProperties {
     unselected_color: color::WHITE,

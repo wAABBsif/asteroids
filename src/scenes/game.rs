@@ -13,7 +13,7 @@ use asteroid::AsteroidManager;
 use score::ScoreManager;
 use hud::HUD;
 
-use crate::{menus::self, save_data::Data, scenes::{Scene, Transition}, screen::Background};
+use crate::{scenes::menus::self, save_data::Data, scenes::{Scene, Transition}, screen::Background};
 
 pub struct GameScene {
     pub background: Background,

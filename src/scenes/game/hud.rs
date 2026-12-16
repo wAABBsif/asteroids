@@ -3,7 +3,7 @@ use std::f32::consts::PI;
 use macroquad::{math::*, *};
 
 use crate::screen;
-use crate::game::{player::{self, Player}, score::ScoreManager};
+use crate::scenes::game::{player::{self, Player}, score::ScoreManager};
 
 const FONT_SIZE: f32 = 0.75;
 const FONT_COLOR: color::Color = color::WHITE;

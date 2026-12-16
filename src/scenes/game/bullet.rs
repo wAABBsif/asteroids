@@ -1,9 +1,9 @@
 use macroquad::{math::*, *};
 use std::f32::consts::PI;
 
-use crate::collections::SwapArray;
-use crate::screen;
-use crate::game::{asteroid::AsteroidManager, score::ScoreManager, world::{self, EdgeBehavior}};
+use crate::{collections::SwapArray, screen};
+use crate::scenes::game::{asteroid::AsteroidManager, score::ScoreManager};
+use crate::scenes::game::world::{self, EdgeBehavior};
 
 const RADIUS: f32 = 0.05;
 const LENGTH: f32 = 0.5;

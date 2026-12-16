@@ -4,7 +4,7 @@ use macroquad::{math::*, *};
 
 use crate::screen;
 use crate::sounds::SoundHandle;
-use crate::{game::{player::Player, score::ScoreManager, world::{self, EdgeBehavior}}};
+use crate::{scenes::game::{player::Player, score::ScoreManager, world::{self, EdgeBehavior}}};
 use crate::collections::SwapArray;
 
 const SPAWN_RADIUS: f32 = 1.0;

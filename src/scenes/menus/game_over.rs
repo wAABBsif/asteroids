@@ -1,6 +1,7 @@
 use macroquad::{color, input::{self, KeyCode}, math::*, shapes};
 
-use crate::{game, menus::*, scenes::{Scene, Transition}, screen};
+use crate::screen;
+use crate::scenes::{game, menus::*, Scene, Transition};
 
 const TEXT_FONT_SIZE: f32 = 1.0;
 const TEXT_START_HEIGHT: f32 = -2.5;

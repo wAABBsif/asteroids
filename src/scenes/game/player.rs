@@ -5,8 +5,8 @@ use macroquad::{math::*, *};
 use crate::collections::CircleArray;
 use crate::sounds::SoundHandle;
 use crate::{move_toward, screen};
-use crate::game::{asteroid::AsteroidManager, bullet::BulletManager};
-use crate::game::world::{self, EdgeBehavior};
+use crate::scenes::game::{asteroid::AsteroidManager, bullet::BulletManager};
+use crate::scenes::game::world::{self, EdgeBehavior};
 
 const WIDTH: f32 = 0.2;
 const HEIGHT: f32 = 0.3;

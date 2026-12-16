@@ -1,4 +1,5 @@
-use crate::menus;
+pub mod game;
+pub mod menus;
 
 pub struct GlobalState {
     scenes: Vec<Box<dyn Scene>>
