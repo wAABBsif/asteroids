@@ -1,11 +1,15 @@
 use macroquad::{color, math::*};
 
-use crate::{game, menus::*, settings, scenes::{Scene, Transition}, screen::{self, Background}};
+use crate::{game, menus::*, save_data, scenes::{Scene, Transition}, screen::{self, Background}, settings};
 
 const TITLE: &str = "Asteroids";
 const TITLE_FONT_SIZE: f32 = 1.5;
-const TITLE_HEIGHT: f32 = -1.5;
-const TITLE_COLOR: color::Color = macroquad::color::WHITE;
+const TITLE_HEIGHT: f32 = -3.0;
+
+const SCORE_FONT_SIZE: f32 = 0.75;
+const SCORE_HEIGHT: f32 = -1.5;
+
+const TEXT_COLOR: color::Color = macroquad::color::WHITE;
 
 const PROPERTIES: DrawProperties = DrawProperties {
     unselected_color: color::WHITE,
@@ -20,6 +24,7 @@ const PROPERTIES: DrawProperties = DrawProperties {
 pub struct MainMenuScene {
     menu: Menu<3>,
     background: Background,
+    save_data: save_data::Data,
 }
 
 impl MainMenuScene {
@@ -43,6 +48,7 @@ impl MainMenuScene {
                 }),
             ]),
             background: Background::new(),
+            save_data: save_data::Data::load().unwrap_or_default()
         }
     }
 }
@@ -53,12 +59,18 @@ impl Scene for MainMenuScene {
     }
 
     fn draw(&self) {
+        self.background.draw();
         let font_size = TITLE_FONT_SIZE * screen::pixels_per_unit();
         let dimensions = macroquad::text::measure_text(TITLE, None, font_size as u16, 1.0);
         let dimensions = vec2(-dimensions.width, dimensions.height);
         let position = screen::world_to_screen_offset(vec2(0.0, TITLE_HEIGHT)) + dimensions * 0.5;
-        macroquad::text::draw_text(TITLE, position.x, position.y, font_size, TITLE_COLOR);
-        self.background.draw();
+        macroquad::text::draw_text(TITLE, position.x, position.y, font_size, TEXT_COLOR);
+        let text = &format!("HIGH SCORE: {}", self.save_data.highscore);
+        let font_size = SCORE_FONT_SIZE * screen::pixels_per_unit();
+        let dimensions = macroquad::text::measure_text(text, None, font_size as u16, 1.0);
+        let dimensions = vec2(-dimensions.width, dimensions.height);
+        let position = screen::world_to_screen_offset(vec2(0.0, SCORE_HEIGHT)) + dimensions * 0.5;
+        macroquad::text::draw_text(text, position.x, position.y, font_size, TEXT_COLOR);
         self.menu.draw(&PROPERTIES);
     }
 }
