@@ -29,14 +29,15 @@ pub struct GameScene {
 impl GameScene {
     pub fn new() -> GameScene {
         let save_data = Data::load().unwrap_or_default();
+        let background = Background::new();
+        let player = Player::new(save_data.settings.volume);
+        let bullet_manager = BulletManager::new();
+        let asteroid_manager = AsteroidManager::new(save_data.settings.volume,
+            save_data.settings.particles);
+        let score_manager = ScoreManager::new();
+        let hud = HUD::new();
         GameScene {
-            background: Background::new(),
-            player: Player::new(save_data.settings.volume),
-            bullet_manager: BulletManager::new(),
-            asteroid_manager: AsteroidManager::new(save_data.settings.volume),
-            score_manager: ScoreManager::new(),
-            hud: HUD::new(),
-            save_data: save_data,
+            background, player, bullet_manager, asteroid_manager, score_manager, hud, save_data
         }
     }
 }
@@ -56,8 +57,7 @@ impl Scene for GameScene {
             return Transition::Add(Box::new(menus::game_over::GameOverScene::new(
                         self.score_manager.score, self.save_data.highscore)))
         }
-        self.bullet_manager.update(delta, &mut self.asteroid_manager, &mut self.score_manager,
-            self.save_data.settings.particles);
+        self.bullet_manager.update(delta, &mut self.asteroid_manager, &mut self.score_manager);
         self.asteroid_manager.update(delta);
         self.score_manager.update(delta);
         if macroquad::input::is_key_pressed(macroquad::input::KeyCode::Escape) {

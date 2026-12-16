@@ -35,10 +35,10 @@ impl BulletManager {
     }
 
     pub fn update(&mut self, delta: f32, asteroid_manager: &mut AsteroidManager,
-        score_manager: &mut ScoreManager, are_particles_enabled: bool)
+        score_manager: &mut ScoreManager)
     {
         for b in &mut self.bullets {
-            b.update(delta, asteroid_manager, score_manager, are_particles_enabled);
+            b.update(delta, asteroid_manager, score_manager);
         }
 
         self.bullets.retain(|&b| b.time_left > 0.0);
@@ -68,22 +68,22 @@ impl Bullet {
     }
 
     pub fn update(&mut self, delta: f32, asteroid_manager: &mut AsteroidManager,
-        score_manager: &mut ScoreManager, are_particles_enabled: bool)
+        score_manager: &mut ScoreManager)
     {
         self.position += Vec2::from_angle(self.angle) * SPEED * delta;
         world::handle_edge_behavior(self, self.position, LENGTH);
-        self.handle_collision(asteroid_manager, score_manager, are_particles_enabled);
+        self.handle_collision(asteroid_manager, score_manager);
 
         self.time_left -= delta; 
     }
 
     fn handle_collision(&mut self, asteroid_manager: &mut AsteroidManager,
-        score_manager: &mut ScoreManager, are_particles_enabled: bool)
+        score_manager: &mut ScoreManager)
     {
         let colliding = asteroid_manager.get_asteroid_at_point(self.position);
         if colliding.is_some() {
             let colliding = colliding.unwrap();
-            asteroid_manager.destroy_asteroid(colliding, score_manager, are_particles_enabled);
+            asteroid_manager.destroy_asteroid(colliding, score_manager);
             self.time_left = -1.0;
         }
     }

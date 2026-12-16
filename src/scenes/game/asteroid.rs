@@ -51,15 +51,17 @@ pub struct AsteroidManager {
     particles: SwapArray<Particle, MAX_PARTICLE_COUNT>,
     wave_count: u64,
     break_sound: SoundHandle,
+    are_particles_enabled: bool
 }
 
 impl AsteroidManager {
-    pub fn new(volume: f32) -> AsteroidManager {
+    pub fn new(volume: f32, are_particles_enabled: bool) -> AsteroidManager {
         AsteroidManager {
             asteroids: SwapArray::default(),
             particles: SwapArray::default(),
             wave_count: 0,
             break_sound: SoundHandle::new("res/break.wav", BREAK_VOLUME * volume),
+            are_particles_enabled: are_particles_enabled
         }
     }
 
@@ -67,11 +69,13 @@ impl AsteroidManager {
         for a in &mut self.asteroids {
             a.update(delta);
         }
-        for p in &mut self.particles {
-            p.update(delta);
-        }
         self.asteroids.retain(|&a| !a.position.is_nan());
-        self.particles.retain(|&p| !p.position.is_nan());
+        if self.are_particles_enabled {
+            for p in &mut self.particles {
+                p.update(delta);
+            }
+            self.particles.retain(|&p| !p.position.is_nan());
+        }
         if self.asteroids.size() == 0 {
             self.initialize_wave();
         }
@@ -81,8 +85,10 @@ impl AsteroidManager {
         for a in &self.asteroids {
             a.draw(player, is_lighting_enabled);
         }
-        for p in &self.particles {
-            p.draw();
+        if self.are_particles_enabled {
+            for p in &self.particles {
+                p.draw();
+            }
         }
     }
 
@@ -117,9 +123,7 @@ impl AsteroidManager {
         self.create_asteroid(position, SPAWN_RADIUS);
     }
 
-    pub fn destroy_asteroid(&mut self, id: usize, score_manager: &mut ScoreManager,
-        are_particles_enabled: bool)
-    {
+    pub fn destroy_asteroid(&mut self, id: usize, score_manager: &mut ScoreManager) {
         let asteroid = &mut self.asteroids[id];
         score_manager.score += (asteroid.radius * SCORE_RADIUS_FACTOR).round() as u64;
         score_manager.score += score_manager.combo as u64 * SCORE_COMBO_FACTOR;
@@ -128,10 +132,8 @@ impl AsteroidManager {
         let radius = asteroid.radius;
         asteroid.position = Vec2::NAN;
         self.break_sound.play();
-        if are_particles_enabled {
-            for _i in 0..(radius.powi(2) * PARTICLE_RADIUS_SQRT_RATIO) as usize {
-                self.create_particle(position, radius);
-            }
+        for _i in 0..(radius.powi(2) * PARTICLE_RADIUS_SQRT_RATIO) as usize {
+            self.create_particle(position, radius);
         }
         if radius <= MIN_RADIUS {
             return;
@@ -162,6 +164,10 @@ impl AsteroidManager {
     }
 
     fn create_particle(&mut self, asteroid_position: Vec2, asteroid_radius: f32) {
+        if self.are_particles_enabled {
+            return
+        }
+
         if self.particles.is_full() {
             return
         }
