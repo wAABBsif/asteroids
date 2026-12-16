@@ -164,7 +164,7 @@ impl AsteroidManager {
     }
 
     fn create_particle(&mut self, asteroid_position: Vec2, asteroid_radius: f32) {
-        if self.are_particles_enabled {
+        if !self.are_particles_enabled {
             return
         }
 

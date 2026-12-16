@@ -45,7 +45,7 @@ impl GameScene {
 impl Scene for GameScene {
     fn update(&mut self, delta: f32) -> Transition {
         let is_player_alive = self.player.update(delta, &mut self.bullet_manager,
-            &mut self.asteroid_manager, self.save_data.settings.volume);
+            &mut self.asteroid_manager);
         if !is_player_alive {
             if self.save_data.highscore < self.score_manager.score {
                 self.save_data.highscore = self.score_manager.score

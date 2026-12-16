@@ -42,6 +42,7 @@ pub struct Player {
     pub velocity: Vec2,
     pub angle: f32,
     pub angular_velocity: f32,
+    pub volume: f32,
     scale: f32,
     is_visible: bool,
     is_accelerating: bool,
@@ -60,6 +61,7 @@ impl Player {
             velocity: Vec2::ZERO,
             angle:  -PI / 2.0,
             angular_velocity: 0.0,
+            volume: volume,
             scale: 0.0,
             is_visible: true,
             is_accelerating: false,
@@ -78,20 +80,20 @@ impl Player {
         self.is_active = false;
     }
 
-    pub fn respawn(&mut self, volume: f32) {
+    pub fn respawn(&mut self) {
         let lives = self.lives - 1;
-        *self = Player::new(volume);
+        *self = Player::new(self.volume);
         self.timer = INVINCIBILITY_TIME;
         self.lives = lives;
     }
 
     pub fn update(&mut self, delta: f32, bullet_manager: &mut BulletManager,
-        asteroid_manager: &mut AsteroidManager, volume: f32) -> bool
+        asteroid_manager: &mut AsteroidManager) -> bool
     {
         let result = if self.is_active {
-            self.handle_active(delta, bullet_manager, asteroid_manager, volume)
+            self.handle_active(delta, bullet_manager, asteroid_manager)
         } else {
-            self.handle_inactive(delta, volume)
+            self.handle_inactive(delta)
         };
         self.trail.update(delta, self.position - self.up_direction() * HEIGHT * self.scale,
             self.velocity, self.is_accelerating);
@@ -99,7 +101,7 @@ impl Player {
     }
 
     fn handle_active(&mut self, delta: f32, bullet_manager: &mut BulletManager,
-        asteroid_manager: &mut AsteroidManager, volume: f32) -> bool
+        asteroid_manager: &mut AsteroidManager) -> bool
     {
         self.handle_rotation();
         self.handle_movement(delta);
@@ -107,18 +109,18 @@ impl Player {
         self.handle_shooting(bullet_manager);
         self.handle_collision(asteroid_manager);
         self.handle_respawning(delta); 
-        self.handle_thrust_sound(delta, volume);
+        self.handle_thrust_sound(delta);
         true
     }
 
-    fn handle_inactive(&mut self, delta: f32, volume: f32) -> bool
+    fn handle_inactive(&mut self, delta: f32) -> bool
     {
         self.timer -= delta;
         if self.timer <= 0.0 {
             if self.lives <= 0 {
                 return false;
             }
-            self.respawn(volume);
+            self.respawn();
         }
         self.angular_velocity = DEATH_ANGULAR_VELOCITY;
         self.velocity.y += DEATH_GRAVITY * delta;
@@ -187,12 +189,12 @@ impl Player {
         }
     }
 
-    fn handle_thrust_sound(&mut self, delta: f32, volume: f32) {
+    fn handle_thrust_sound(&mut self, delta: f32) {
         self.thrust_sound.start();
         if self.is_accelerating {
             let delta = THRUST_FADE_IN_SPEED * delta;
             self.thrust_sound.set_volume(move_toward(self.thrust_sound.get_volume(),
-                THRUST_VOLUME * volume, delta));
+                THRUST_VOLUME * self.volume, delta));
         } else {
             let delta = THRUST_FADE_OUT_SPEED * delta;
             self.thrust_sound.set_volume(move_toward(self.thrust_sound.get_volume(), 0.0, delta));
