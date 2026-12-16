@@ -2,9 +2,7 @@ use std::f32::consts::PI;
 
 use macroquad::{math::*, *};
 
-use crate::collections::CircleArray;
-use crate::sounds::SoundHandle;
-use crate::{move_toward, screen};
+use crate::{collections::CircleArray, move_toward, screen, sounds::SoundHandle};
 use crate::scenes::game::{asteroid::AsteroidManager, bullet::BulletManager};
 use crate::scenes::game::world::{self, EdgeBehavior};
 

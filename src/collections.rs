@@ -1,5 +1,4 @@
-use std::ops::*;
-use std::iter;
+use std::{iter, ops::*};
 
 pub struct SwapArray<T, const N: usize> {
     items: Box<[T; N]>,

@@ -1,5 +1,6 @@
-use macroquad::{math::*, *};
 use std::f32::consts::PI;
+
+use macroquad::{math::*, *};
 
 use crate::{collections::SwapArray, screen};
 use crate::scenes::game::{asteroid::AsteroidManager, score::ScoreManager};

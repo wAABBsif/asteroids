@@ -6,6 +6,7 @@ pub mod settings;
 use std::any::Any;
 
 use macroquad::{color, input::{self, KeyCode}, math::*, shapes, text};
+
 use crate::{screen, scenes};
 
 const BORDER: f32 = 0.25;

@@ -2,10 +2,8 @@ use std::f32::consts::PI;
 
 use macroquad::{math::*, *};
 
-use crate::screen;
-use crate::sounds::SoundHandle;
-use crate::{scenes::game::{player::Player, score::ScoreManager, world::{self, EdgeBehavior}}};
-use crate::collections::SwapArray;
+use crate::{collections::SwapArray, screen, sounds::SoundHandle};
+use crate::scenes::game::{player::Player, score::ScoreManager, world::{self, EdgeBehavior}};
 
 const SPAWN_RADIUS: f32 = 1.0;
 const DECREASE_RADIUS: f32 = 0.3;

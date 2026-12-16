@@ -7,13 +7,14 @@ mod hud;
 
 use macroquad::math::*;
 
+use crate::{save_data::Data, screen::Background};
+use crate::scenes::{menus::self, Scene, Transition};
+
 use player::Player;
 use bullet::BulletManager;
 use asteroid::AsteroidManager;
 use score::ScoreManager;
 use hud::HUD;
-
-use crate::{scenes::menus::self, save_data::Data, scenes::{Scene, Transition}, screen::Background};
 
 pub struct GameScene {
     pub background: Background,
