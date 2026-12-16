@@ -59,7 +59,7 @@ impl AsteroidManager {
             asteroids: SwapArray::default(),
             particles: SwapArray::default(),
             wave_count: 0,
-            break_sound: SoundHandle::new("res/break.wav", BREAK_VOLUME * volume),
+            break_sound: SoundHandle::new("res/break.wav", BREAK_VOLUME * volume, false),
         }
     }
 

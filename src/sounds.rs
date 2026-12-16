@@ -3,11 +3,12 @@ use macroquad::audio::{self, Sound};
 pub struct SoundHandle {
     sound: Option<Sound>,
     volume: f32,
+    stop_on_drop: bool,
     has_started: bool,
 }
 
 impl SoundHandle {
-    pub fn new(path: &str, volume: f32) -> SoundHandle
+    pub fn new(path: &str, volume: f32, stop_on_drop: bool) -> SoundHandle
     {
         println!("Loading sound {}", path);
         let sound = crate::run_async(audio::load_sound(path)).ok();
@@ -17,6 +18,7 @@ impl SoundHandle {
         SoundHandle {
             sound: crate::run_async(audio::load_sound(path)).ok(),
             volume: volume,
+            stop_on_drop: stop_on_drop,
             has_started: false
         }
     }
@@ -72,6 +74,8 @@ impl SoundHandle {
 
 impl Drop for SoundHandle {
     fn drop(&mut self) {
-        self.stop()
+        if self.stop_on_drop {
+            self.stop()
+        }
     }
 }
