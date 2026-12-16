@@ -36,11 +36,13 @@ impl<const N: usize> Menu<N> {
 
     pub fn update(&mut self) -> scenes::Transition {
         if input::is_key_pressed(KeyCode::W) || input::is_key_pressed(KeyCode::Up) {
+            NAVIGATE_SOUND.lock().unwrap().play();
             if self.selected_index == 0 {
                 self.selected_index = self.items.len();
             }
             self.selected_index -= 1;
         } else if input::is_key_pressed(KeyCode::S) || input::is_key_pressed(KeyCode::Down) {
+            NAVIGATE_SOUND.lock().unwrap().play();
             self.selected_index += 1;
             self.selected_index %= self.items.len();
         }
