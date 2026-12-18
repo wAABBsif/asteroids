@@ -44,8 +44,6 @@ This file contains the list of stuff there still is to do.
 - [x] Add miscellaneous/meta sound effects
 
 ## Extra
-- [ ] More organized GameObject system
-- [ ] Overhaul UI system
 - [ ] Improved lighting system
 - [ ] Add camera shake
 - [ ] Stop using macroquad
