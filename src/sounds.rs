@@ -1,4 +1,7 @@
 use macroquad::audio::{self, Sound};
+use include_dir::{Dir, include_dir};
+
+static SOUNDS_DIR: Dir = include_dir!("$CARGO_MANIFEST_DIR/res/sounds");
 
 pub struct SoundHandle {
     sound: Option<Sound>,
@@ -10,7 +13,8 @@ impl SoundHandle {
     pub fn new(path: &str, volume: f32) -> SoundHandle
     {
         println!("Loading sound {}", path);
-        let sound = crate::run_async(audio::load_sound(path)).ok();
+        let file = SOUNDS_DIR.get_file(path).unwrap().contents();
+        let sound = crate::run_async(audio::load_sound_from_bytes(file)).ok();
         if !sound.is_some() {
             println!("Could not find sound {}", path);
         }

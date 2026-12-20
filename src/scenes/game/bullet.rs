@@ -14,7 +14,7 @@ const COLOR: color::Color = color::BLUE;
 const SPEED: f32 = 12.0;
 const LIFETIME: f32 = 2.0;
 
-const MAX_COUNT: usize = 32;
+const MAX_COUNT: usize = 30;
 
 pub struct BulletManager {
     bullets: SwapArray<Bullet, MAX_COUNT>,

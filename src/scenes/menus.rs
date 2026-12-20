@@ -22,11 +22,11 @@ impl<const N: usize> Menu<N> {
     pub fn new(items: [Box<dyn MenuItem>; N]) -> Menu<N> {
         let mut nav_snd = NAVIGATE_SOUND.lock().unwrap();
         if !nav_snd.is_valid() {
-            *nav_snd = sounds::SoundHandle::new("res/navigate.wav", 1.0);
+            *nav_snd = sounds::SoundHandle::new("navigate.wav", 1.0);
         }
         let mut act_snd = ACTION_SOUND.lock().unwrap();
         if !act_snd.is_valid() {
-            *act_snd = sounds::SoundHandle::new("res/action.wav", 1.0);
+            *act_snd = sounds::SoundHandle::new("action.wav", 1.0);
         }
         Menu {
             selected_index: 0,
