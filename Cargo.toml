@@ -4,6 +4,8 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+dirs = "7.0.0"
+include_dir = "0.7.4"
 macroquad = {
     version = "0.4.16",
     features = ["audio"]

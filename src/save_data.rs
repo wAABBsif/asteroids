@@ -1,10 +1,11 @@
-use std::{fs::File, io::{BufReader, BufWriter, Read, Write}};
+use std::{fs::File, io::{BufReader, BufWriter, Read, Write}, path::PathBuf};
 
 use serde::{Deserialize, Serialize};
 
 use crate::scenes;
 
-const SAVE_FILE_NAME: &str = "data.sav";
+const DATA_DIRECTORY: &str = "asteroids";
+const DATA_NAME: &str = "data.sav";
 
 #[derive(Deserialize, Serialize, Clone, Copy)]
 pub struct Data {
@@ -32,7 +33,8 @@ impl Data {
     }
 
     pub fn save(&self) -> Result<(), Box<dyn std::error::Error>> {
-        let file = File::create(SAVE_FILE_NAME)?;
+        let path = Data::get_path()?;
+        let file = File::create(path)?;
         let mut writer = BufWriter::new(file);
         let bytes: Vec<u8> = postcard::to_stdvec(&self)?;
         writer.write_all(&bytes)?;
@@ -42,7 +44,8 @@ impl Data {
     }
 
     pub fn load() -> Result<Data, Box<dyn std::error::Error>> {
-        let file = File::open(SAVE_FILE_NAME)?;
+        let path = Data::get_path()?;
+        let file = File::open(path)?;
         let mut reader = BufReader::new(file);
         let mut bytes: Vec<u8> = vec![];
         reader.read_to_end(&mut bytes)?;
@@ -51,6 +54,14 @@ impl Data {
         scenes::menus::set_sound_volume(data.settings.volume);
 
         Ok(data)
+    }
+
+    pub fn get_path() -> Result<PathBuf, Box<dyn std::error::Error>> {
+        let mut result = dirs::data_dir().ok_or("Could not find data directory")?;
+        result.push(DATA_DIRECTORY);
+        std::fs::create_dir_all(&result)?;
+        result.push(DATA_NAME);
+        Ok(result)
     }
 }
 
