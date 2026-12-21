@@ -18,6 +18,10 @@ impl<T, const N: usize> SwapArray<T, N>
         self.items[index] = self.items[self.size];
     }
 
+    pub fn clear(&mut self) {
+        self.size = 0;
+    }
+
     pub fn retain<F>(&mut self, f: F)
         where F: Fn(&T) -> bool
     {
