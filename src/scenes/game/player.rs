@@ -1,8 +1,6 @@
-use std::f32::consts::PI;
-
 use macroquad::{math::*, *};
 
-use crate::{collections::CircleArray, move_toward, screen, sounds::SoundHandle};
+use crate::{collections::CircleArray, lighting::*, move_toward, screen, sounds::SoundHandle};
 use crate::scenes::game::{asteroid::AsteroidManager, bullet::BulletManager};
 use crate::scenes::game::world::{self, EdgeBehavior};
 
@@ -10,6 +8,8 @@ const WIDTH: f32 = 0.2;
 const HEIGHT: f32 = 0.3;
 pub const COLOR: color::Color = color::WHITE;
 const DEAD_COLOR: color::Color = color::LIGHTGRAY;
+const LIGHT_RADIUS: f32 = 1.0;
+const LIGHT_INTENSITY: f32 = 1.0;
 
 const TRAIL_LENGTH: usize = 256;
 const TRAIL_INTERVAL: f32 = 0.005;
@@ -59,7 +59,7 @@ impl Player {
             lives: INITIAL_LIVES,
             position: Vec2::ZERO,
             velocity: Vec2::ZERO,
-            angle:  -PI / 2.0,
+            angle:  -std::f32::consts::PI / 2.0,
             angular_velocity: 0.0,
             volume: volume,
             scale: 0.0,
@@ -88,10 +88,10 @@ impl Player {
     }
 
     pub fn update(&mut self, delta: f32, bullet_manager: &mut BulletManager,
-        asteroid_manager: &mut AsteroidManager) -> bool
+        asteroid_manager: &mut AsteroidManager, lighting_manager: &mut LightingManager) -> bool
     {
         let result = if self.is_active {
-            self.handle_active(delta, bullet_manager, asteroid_manager)
+            self.handle_active(delta, bullet_manager, asteroid_manager, lighting_manager)
         } else {
             self.handle_inactive(delta)
         };
@@ -101,7 +101,7 @@ impl Player {
     }
 
     fn handle_active(&mut self, delta: f32, bullet_manager: &mut BulletManager,
-        asteroid_manager: &mut AsteroidManager) -> bool
+        asteroid_manager: &mut AsteroidManager, lighting_manager: &mut LightingManager) -> bool
     {
         self.handle_rotation();
         self.handle_movement(delta);
@@ -110,6 +110,7 @@ impl Player {
         self.handle_collision(asteroid_manager);
         self.handle_respawning(delta); 
         self.handle_thrust_sound(delta);
+        self.handle_lighting(lighting_manager);
         true
     }
 
@@ -199,6 +200,11 @@ impl Player {
             let delta = THRUST_FADE_OUT_SPEED * delta;
             self.thrust_sound.set_volume(move_toward(self.thrust_sound.get_volume(), 0.0, delta));
         }
+    }
+
+    fn handle_lighting(&self, lighting_manager: &mut LightingManager) {
+        let light = Light::point(self.position, LIGHT_RADIUS, COLOR.with_alpha(LIGHT_INTENSITY));
+        lighting_manager.create_light(light);
     }
 
     pub fn draw(&self) {

@@ -5,6 +5,7 @@ pub mod sounds;
 pub mod screen;
 pub mod scenes;
 pub mod save_data;
+pub mod lighting;
 
 pub fn move_toward<T>(curr: T, dest: T, delta: T) -> T
     where T: Copy + PartialOrd + std::ops::Add<Output = T> + std::ops::Sub<Output = T>

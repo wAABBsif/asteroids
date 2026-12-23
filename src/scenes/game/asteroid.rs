@@ -2,8 +2,8 @@ use std::f32::consts::PI;
 
 use macroquad::{math::*, *};
 
-use crate::{collections::SwapArray, screen, sounds::SoundHandle};
-use crate::scenes::game::{player::Player, score::ScoreManager, world::{self, EdgeBehavior}};
+use crate::{collections::SwapArray, lighting::LightingManager, screen, sounds::SoundHandle};
+use crate::scenes::game::{score::ScoreManager, world::{self, EdgeBehavior}};
 
 const SPAWN_RADIUS: f32 = 1.0;
 const DECREASE_RADIUS: f32 = 0.3;
@@ -22,16 +22,10 @@ const ASTEROIDS_WAVE_MAX: u64 = 11;
 
 const POLYGON_COUNT: usize = 16;
 const SHAPE_RAND_FACTOR: f32 = 0.125;
-const BRIGHT_COLOR: color::Color = color::Color {
+const COLOR: color::Color = color::Color {
     r: 0.4,
     g: 0.4,
     b: 0.5,
-    a: 1.0
-};
-const DARK_COLOR: color::Color = color::Color {
-    r: 0.3,
-    g: 0.3,
-    b: 0.4,
     a: 1.0
 };
 
@@ -81,9 +75,9 @@ impl AsteroidManager {
         }
     }
 
-    pub fn draw(&self, player: &Player, is_lighting_enabled: bool) {
+    pub fn draw(&self, lighting_manager: &LightingManager) {
         for a in &self.asteroids {
-            a.draw(player, is_lighting_enabled);
+            a.draw(lighting_manager);
         }
         if self.are_particles_enabled {
             for p in &self.particles {
@@ -205,23 +199,12 @@ impl Asteroid {
         world::handle_edge_behavior(self, self.position, self.radius);
     }
 
-    pub fn draw(&self, player: &Player, is_lighting_enabled: bool) {
+    pub fn draw(&self, lighting_manager: &LightingManager) {
         let pt_count = POLYGON_COUNT;
         for i in 0..pt_count {
-            let player_dir = (player.position - self.position).normalize();
             let normal = Vec2::from_angle((i as f32) / (pt_count as f32) * 2.0 * PI);
-            let dist = player.position.distance(self.position);
-            let color = if player.is_active && is_lighting_enabled {
-                let lightness = (normal.dot(player_dir) + 1.0) * 0.5 / dist.sqrt();
-                macroquad::color::Color {
-                    r: DARK_COLOR.r + (BRIGHT_COLOR.r - DARK_COLOR.r) * lightness,
-                    g: DARK_COLOR.g + (BRIGHT_COLOR.g - DARK_COLOR.g) * lightness,
-                    b: DARK_COLOR.b + (BRIGHT_COLOR.b - DARK_COLOR.b) * lightness,
-                    a: 1.0
-                }
-            } else {
-                DARK_COLOR
-            };
+            let point = self.position + normal * self.radius;
+            let color = lighting_manager.get_lighting_color(COLOR, point, Some(normal));
             self.shape.draw_triangle(self.position, self.radius, pt_count, i, color);
         }
     }
@@ -264,7 +247,7 @@ impl Particle {
     }
 
     pub fn draw(&self) {
-        self.shape.draw_triangle(self.position, PARTICLE_RADIUS, 3, 0, DARK_COLOR);
+        self.shape.draw_triangle(self.position, PARTICLE_RADIUS, 3, 0, COLOR);
     }
 }
 
