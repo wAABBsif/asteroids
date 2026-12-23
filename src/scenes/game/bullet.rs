@@ -2,7 +2,7 @@ use std::f32::consts::PI;
 
 use macroquad::{math::*, *};
 
-use crate::{collections::SwapArray, screen};
+use crate::{collections::SwapArray, lighting::*, screen};
 use crate::scenes::game::{asteroid::AsteroidManager, score::ScoreManager};
 use crate::scenes::game::world::{self, EdgeBehavior};
 
@@ -10,6 +10,8 @@ const RADIUS: f32 = 0.05;
 const LENGTH: f32 = 0.5;
 const FADE_START_TIME: f32 = 1.6;
 const COLOR: color::Color = color::BLUE;
+const LIGHT_RADIUS: f32 = 1.0;
+const LIGHT_INTENSITY: f32 = 0.5;
 
 const SPEED: f32 = 12.0;
 const LIFETIME: f32 = 2.0;
@@ -35,10 +37,10 @@ impl BulletManager {
     }
 
     pub fn update(&mut self, delta: f32, asteroid_manager: &mut AsteroidManager,
-        score_manager: &mut ScoreManager)
+        score_manager: &mut ScoreManager, lighting_manager: &mut LightingManager)
     {
         for b in &mut self.bullets {
-            b.update(delta, asteroid_manager, score_manager);
+            b.update(delta, asteroid_manager, score_manager, lighting_manager);
         }
 
         self.bullets.retain(|&b| b.time_left > 0.0);
@@ -51,7 +53,7 @@ impl BulletManager {
     }
 }
 
-#[derive(Default, Copy, Clone)]
+#[derive(Copy, Clone, Default)]
 pub struct Bullet {
     pub position: Vec2,
     pub angle: f32,
@@ -68,11 +70,12 @@ impl Bullet {
     }
 
     pub fn update(&mut self, delta: f32, asteroid_manager: &mut AsteroidManager,
-        score_manager: &mut ScoreManager)
+        score_manager: &mut ScoreManager, lighting_manager: &mut LightingManager)
     {
         self.position += Vec2::from_angle(self.angle) * SPEED * delta;
         world::handle_edge_behavior(self, self.position, LENGTH);
         self.handle_collision(asteroid_manager, score_manager);
+        self.handle_lighting(lighting_manager);
 
         self.time_left -= delta; 
     }
@@ -86,6 +89,11 @@ impl Bullet {
             asteroid_manager.destroy_asteroid(colliding, score_manager);
             self.time_left = -1.0;
         }
+    }
+
+    fn handle_lighting(&mut self, lighting_manager: &mut LightingManager) {
+        let light = Light::point(self.position, LIGHT_RADIUS, COLOR.with_alpha(LIGHT_INTENSITY));
+        lighting_manager.create_light(light);
     }
 
     pub fn draw(&self) {
