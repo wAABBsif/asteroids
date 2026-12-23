@@ -44,6 +44,6 @@ This file contains the list of stuff there still is to do.
 - [x] Add miscellaneous/meta sound effects
 
 ## Extra
-- [ ] Improved lighting system
+- [x] Improved lighting system
 - [ ] Add camera shake
 - [ ] Stop using macroquad
