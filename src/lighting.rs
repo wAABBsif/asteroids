@@ -5,25 +5,36 @@ use crate::collections::SwapArray;
 const MAX_COUNT: usize = 32;
 
 pub struct LightingManager {
+    enabled: bool,
     lights: SwapArray<Light, MAX_COUNT>
 }
 
 impl LightingManager {
-    pub fn new() -> LightingManager {
+    pub fn new(enabled: bool) -> LightingManager {
         LightingManager {
+            enabled: enabled,
             lights: SwapArray::default()
         }
     }
 
     pub fn create_light(&mut self, light: Light) {
+        if !self.enabled {
+            return
+        }
         self.lights.add(light);
     }
 
     pub fn clear(&mut self) {
+        if !self.enabled {
+            return
+        }
         self.lights.clear();
     }
 
     pub fn get_lighting_color(&self, color: Color, point: Vec2, normal: Option<Vec2>) -> Color {
+        if !self.enabled {
+            return color
+        }
         let mut lighting_color = BLACK;
         for light in &self.lights {
             let intensity = match light {

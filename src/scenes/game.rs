@@ -36,7 +36,7 @@ impl GameScene {
     pub fn new() -> GameScene {
         let save_data = Data::load().unwrap_or_default();
         let background = Background::new();
-        let lighting_manager = LightingManager::new();
+        let lighting_manager = LightingManager::new(save_data.settings.lighting);
         let player = Player::new(save_data.settings.volume);
         let bullet_manager = BulletManager::new();
         let asteroid_manager = AsteroidManager::new(save_data.settings.volume,
