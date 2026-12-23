@@ -20,7 +20,7 @@ const ASTEROIDS_WAVE_MIN: f32 = 2.0;
 const ASTEROIDS_WAVE_RATE: f32 = 1.0;
 const ASTEROIDS_WAVE_MAX: u64 = 11;
 
-const POLYGON_COUNT: usize = 16;
+const POLYGON_RATIO: usize = 16;
 const SHAPE_RAND_FACTOR: f32 = 0.125;
 const COLOR: color::Color = color::Color {
     r: 0.4,
@@ -81,7 +81,7 @@ impl AsteroidManager {
         }
         if self.are_particles_enabled {
             for p in &self.particles {
-                p.draw();
+                p.draw(lighting_manager);
             }
         }
     }
@@ -158,11 +158,7 @@ impl AsteroidManager {
     }
 
     fn create_particle(&mut self, asteroid_position: Vec2, asteroid_radius: f32) {
-        if !self.are_particles_enabled {
-            return
-        }
-
-        if self.particles.is_full() {
+        if !self.are_particles_enabled || self.particles.is_full() {
             return
         }
 
@@ -181,7 +177,7 @@ pub struct Asteroid {
     pub position: Vec2,
     pub velocity: Vec2,
     pub radius: f32,
-    shape: Polygon<POLYGON_COUNT>,
+    shape: Polygon<{Asteroid::polygon_count(SPAWN_RADIUS)}>
 }
 
 impl Asteroid {
@@ -190,7 +186,7 @@ impl Asteroid {
             position: position,
             velocity: Vec2::from_angle(angle) * speed_factor * Asteroid::max_speed(radius),
             radius: radius,
-            shape: Polygon::new(POLYGON_COUNT, SHAPE_RAND_FACTOR)
+            shape: Polygon::new(Asteroid::polygon_count(radius), SHAPE_RAND_FACTOR)
         }
     }
 
@@ -200,7 +196,7 @@ impl Asteroid {
     }
 
     pub fn draw(&self, lighting_manager: &LightingManager) {
-        let pt_count = POLYGON_COUNT;
+        let pt_count = Asteroid::polygon_count(self.radius);
         for i in 0..pt_count {
             let normal = Vec2::from_angle((i as f32) / (pt_count as f32) * 2.0 * PI);
             let point = self.position + normal * self.radius;
@@ -211,6 +207,10 @@ impl Asteroid {
 
     pub fn is_point_inside(&self, point: Vec2) -> bool {
         return self.position.distance_squared(point) <= self.radius * self.radius
+    }
+
+    const fn polygon_count(radius: f32) -> usize {
+        (POLYGON_RATIO as f32 * radius) as usize
     }
 
     fn max_speed(radius: f32) -> f32 {
@@ -246,8 +246,9 @@ impl Particle {
             PARTICLE_RADIUS * PARTICLE_SHAPE_RAND_FACTOR);
     }
 
-    pub fn draw(&self) {
-        self.shape.draw_triangle(self.position, PARTICLE_RADIUS, 3, 0, COLOR);
+    pub fn draw(&self, lighting_manager: &LightingManager) {
+        let color = lighting_manager.get_lighting_color(COLOR, self.position, None);
+        self.shape.draw_triangle(self.position, PARTICLE_RADIUS, 3, 0, color);
     }
 }
 
