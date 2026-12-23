@@ -10,8 +10,8 @@ const RADIUS: f32 = 0.05;
 const LENGTH: f32 = 0.5;
 const FADE_START_TIME: f32 = 1.6;
 const COLOR: color::Color = color::BLUE;
-const LIGHT_RADIUS: f32 = 1.0;
-const LIGHT_INTENSITY: f32 = 0.5;
+const LIGHT_RADIUS: f32 = 0.5;
+const LIGHT_INTENSITY: f32 = 1.0;
 
 const SPEED: f32 = 12.0;
 const LIFETIME: f32 = 2.0;

@@ -9,7 +9,7 @@ const HEIGHT: f32 = 0.3;
 pub const COLOR: color::Color = color::WHITE;
 const DEAD_COLOR: color::Color = color::LIGHTGRAY;
 const LIGHT_RADIUS: f32 = 1.0;
-const LIGHT_INTENSITY: f32 = 1.0;
+const LIGHT_INTENSITY: f32 = 0.5;
 
 const TRAIL_LENGTH: usize = 256;
 const TRAIL_INTERVAL: f32 = 0.005;
