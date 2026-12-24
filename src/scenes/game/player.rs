@@ -228,22 +228,17 @@ impl Player {
             position - up * height + right * width,
             position - up * height - right * width,
         ];
+        let points = if offset {[   
+            screen::world_to_screen_offset(points[0]),
+            screen::world_to_screen_offset(points[1]),
+            screen::world_to_screen_offset(points[2])
+        ]} else {[
+            screen::world_to_screen(points[0]),
+            screen::world_to_screen(points[1]),
+            screen::world_to_screen(points[2]),
+        ]};
 
-        if offset {
-            shapes::draw_triangle(
-                screen::world_to_screen_offset(points[0]),
-                screen::world_to_screen_offset(points[1]),
-                screen::world_to_screen_offset(points[2]),
-                color
-            );
-        } else {
-            shapes::draw_triangle(
-                screen::world_to_screen(points[0]),
-                screen::world_to_screen(points[1]),
-                screen::world_to_screen(points[2]),
-                color
-            );
-        }
+        shapes::draw_triangle(points[0], points[1], points[2], color);
     }
 
     fn up_direction(&self) -> Vec2 {
