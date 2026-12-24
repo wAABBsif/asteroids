@@ -20,7 +20,7 @@ const ASTEROIDS_WAVE_MIN: f32 = 2.0;
 const ASTEROIDS_WAVE_RATE: f32 = 1.0;
 const ASTEROIDS_WAVE_MAX: u64 = 11;
 
-const POLYGON_RATIO: usize = 16;
+const POLYGON_RATIO: usize = 24;
 const SHAPE_RAND_FACTOR: f32 = 0.125;
 const COLOR: color::Color = color::Color {
     r: 0.4,
