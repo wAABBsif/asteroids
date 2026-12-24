@@ -86,7 +86,7 @@ impl Scene for GameScene {
         self.background.draw();
         self.bullet_manager.draw();
         self.asteroid_manager.draw(&self.lighting_manager);
-        self.player.draw();
+        self.player.draw(&self.lighting_manager);
         self.hud.draw(&self.score_manager, &self.player);
     }
 }

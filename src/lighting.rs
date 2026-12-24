@@ -43,7 +43,7 @@ impl LightingManager {
                     let offset = *position - point;
                     let normal = normal.unwrap_or(offset).normalize();
                     let cos = (normal.dot((*position - point).normalize())).max(1.0);
-                    cos * color.a / dist_ratio.powi(2)
+                    cos * color.a / dist_ratio.powi(2).max(1.0)
                 },
                 Light::Global { color } => color.a
             };

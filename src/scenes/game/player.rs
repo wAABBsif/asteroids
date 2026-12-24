@@ -6,8 +6,7 @@ use crate::scenes::game::world::{self, EdgeBehavior};
 
 const WIDTH: f32 = 0.2;
 const HEIGHT: f32 = 0.3;
-pub const COLOR: color::Color = color::WHITE;
-const DEAD_COLOR: color::Color = color::LIGHTGRAY;
+pub const COLOR: color::Color = color::LIGHTGRAY;
 const LIGHT_RADIUS: f32 = 1.0;
 const LIGHT_INTENSITY: f32 = 0.5;
 
@@ -207,18 +206,12 @@ impl Player {
         lighting_manager.create_light(light);
     }
 
-    pub fn draw(&self) {
+    pub fn draw(&self, lighting_manager: &LightingManager) {
         self.trail.draw();
         if !self.is_visible {
             return;
         }
-        if self.timer >= 0.0 && self.is_active {
-        }
-        let color = if self.is_active {
-            COLOR
-        } else {
-            DEAD_COLOR
-        };
+        let color = lighting_manager.get_lighting_color(COLOR, self.position, None);
         Player::draw_player(self.position, self.angle, self.scale, true, color);
     }
 
