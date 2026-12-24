@@ -2,7 +2,7 @@ use macroquad::{color::{BLACK, Color, WHITE}, math::Vec2};
 
 use crate::collections::SwapArray;
 
-const MAX_COUNT: usize = 32;
+const MAX_COUNT: usize = 64;
 
 pub struct LightingManager {
     enabled: bool,

@@ -6,9 +6,9 @@ use crate::scenes::game::world::{self, EdgeBehavior};
 
 const WIDTH: f32 = 0.2;
 const HEIGHT: f32 = 0.3;
-pub const COLOR: color::Color = color::LIGHTGRAY;
+pub const COLOR: color::Color = color::Color::new(0.9, 0.9, 0.9, 1.0);
 const LIGHT_RADIUS: f32 = 1.0;
-const LIGHT_INTENSITY: f32 = 0.5;
+const LIGHT_INTENSITY: f32 = 0.4;
 
 const TRAIL_LENGTH: usize = 256;
 const TRAIL_INTERVAL: f32 = 0.005;
@@ -16,6 +16,9 @@ const TRAIL_MAX_RADIUS: f32 = 0.075;
 const TRAIL_RADIUS_EXP: f32 = 0.5;
 const TRAIL_COLOR: color::Color = color::ORANGE;
 const TRAIL_ALPHA_EXP: f32 = 4.0;
+const TRAIL_LIGHT_RADIUS: f32 = 0.3;
+const TRAIL_LIGHT_INTENSITY: f32 = 1.0;
+const TRAIL_LIGHT_INTERVAL: usize = 16;
 
 const ACCELERATION: f32 = 8.0;
 const TURN_SPEED: f32 = 6.0;
@@ -95,7 +98,7 @@ impl Player {
             self.handle_inactive(delta)
         };
         self.trail.update(delta, self.position - self.up_direction() * HEIGHT * self.scale,
-            self.velocity, self.is_accelerating);
+            self.velocity, self.is_accelerating, lighting_manager);
         result
     }
 
@@ -260,8 +263,8 @@ struct Trail {
 }
 
 impl Trail {
-    fn update(&mut self, delta: f32, position: Vec2, velocity: Vec2,
-        is_accelerating: bool)
+    fn update(&mut self, delta: f32, position: Vec2, velocity: Vec2, is_accelerating: bool,
+        lighting_manager: &mut LightingManager)
     {
         self.timer -= delta;
         while self.timer <= 0.0 {
@@ -271,6 +274,17 @@ impl Trail {
                 Vec2::NAN
             });
             self.timer += TRAIL_INTERVAL;
+        }
+        for (i, pt) in (&self.pts).into_iter().enumerate() {
+            if pt.is_nan() {
+                continue
+            }
+            if i % TRAIL_LIGHT_INTERVAL == 0 {
+                let point_frac = (i) as f32 / TRAIL_LENGTH as f32;
+                let color = TRAIL_COLOR.with_alpha(TRAIL_LIGHT_INTENSITY * point_frac);
+                let light = Light::point(*pt, TRAIL_LIGHT_RADIUS, color);
+                lighting_manager.create_light(light);
+            }
         }
     }
 
