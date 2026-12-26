@@ -2,7 +2,7 @@ use std::f32::consts::PI;
 
 use macroquad::{math::*, *};
 
-use crate::{collections::SwapArray, lighting::*, screen};
+use crate::{core::{collections::SwapArray, lighting::*}, screen};
 use crate::scenes::game::{asteroid::AsteroidManager, score::ScoreManager};
 use crate::scenes::game::world::{self, EdgeBehavior};
 

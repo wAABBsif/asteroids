@@ -29,6 +29,7 @@ This file contains the list of stuff there still is to do.
 - [x] Store highscore
 - [x] Add options to menu
 - [x] Store persistent savedata
+- [ ] Add options menu to pause screen
 
 ## Audio/Visual
 - [x] Give asteroids more distinct looks
@@ -42,8 +43,10 @@ This file contains the list of stuff there still is to do.
 - [x] Add bullet noises
 - [x] Add asteroid noises
 - [x] Add miscellaneous/meta sound effects
-
-## Extra
 - [x] Improved lighting system
-- [ ] Add camera shake
-- [ ] Stop using macroquad
+
+## Core
+- [ ] Move stuff into core folder
+- [ ] Decouple SceneManager from game
+- [ ] Use graphical context to hold lighting and stuff
+- [ ] Implement camera

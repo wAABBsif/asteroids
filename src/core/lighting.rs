@@ -1,6 +1,5 @@
 use macroquad::{color::{BLACK, Color, WHITE}, math::Vec2};
-
-use crate::collections::SwapArray;
+use crate::core::collections::SwapArray;
 
 const MAX_COUNT: usize = 64;
 

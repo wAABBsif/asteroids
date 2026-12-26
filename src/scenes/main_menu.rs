@@ -1,7 +1,8 @@
 use macroquad::{color, math::*};
 
 use crate::{save_data, screen::{self, Background}};
-use crate::scenes::{game, menus::*, Scene, Transition};
+use crate::core::{menus::*, scenes::*};
+use crate::scenes::{game, settings};
 
 const TITLE: &str = "Asteroids";
 const TITLE_FONT_SIZE: f32 = 1.5;

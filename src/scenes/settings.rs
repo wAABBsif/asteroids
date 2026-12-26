@@ -1,6 +1,7 @@
 use macroquad::{color, math::*};
 
-use crate::{save_data, scenes::{menus::*, Scene, Transition}, screen::Background};
+use crate::core::{menus::*, scenes::*};
+use crate::{save_data, screen::Background};
 
 const PROPERTIES: DrawProperties = DrawProperties {
     unselected_color: color::WHITE,
@@ -74,7 +75,7 @@ impl Scene for SettingsScene {
         self.save_data.settings.volume = slider.value;
 
         let result = self.menu.update();
-        scenes::menus::set_sound_volume(self.save_data.settings.volume);
+        set_sound_volume(self.save_data.settings.volume);
 
         if !matches!(result, Transition::None) {
             match self.save_data.save() {

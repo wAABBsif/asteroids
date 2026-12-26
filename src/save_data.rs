@@ -2,7 +2,7 @@ use std::{fs::File, io::{BufReader, BufWriter, Read, Write}, path::PathBuf};
 
 use serde::{Deserialize, Serialize};
 
-use crate::scenes;
+use crate::core::menus;
 
 const DATA_DIRECTORY: &str = "asteroids";
 const DATA_NAME: &str = "data.sav";
@@ -51,7 +51,7 @@ impl Data {
         reader.read_to_end(&mut bytes)?;
         let data: Data = postcard::from_bytes(&bytes)?;
 
-        scenes::menus::set_sound_volume(data.settings.volume);
+        menus::set_sound_volume(data.settings.volume);
 
         Ok(data)
     }

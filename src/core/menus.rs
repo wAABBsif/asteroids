@@ -1,13 +1,8 @@
-pub mod game_over;
-pub mod main_menu;
-pub mod pause;
-pub mod settings;
-
 use std::{any::Any, sync::Mutex};
 
 use macroquad::{color, input::{self, KeyCode}, math::*, shapes, text};
 
-use crate::{scenes, screen, sounds};
+use crate::{core::{scenes, sounds}, screen};
 
 const BORDER: f32 = 0.25;
 pub static NAVIGATE_SOUND: Mutex<sounds::SoundHandle> = Mutex::new(sounds::SoundHandle::default());

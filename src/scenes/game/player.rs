@@ -1,8 +1,9 @@
 use macroquad::{math::*, *};
 
-use crate::{collections::CircleArray, lighting::*, move_toward, screen, sounds::SoundHandle};
+use crate::core::{collections::CircleArray, lighting::*, move_toward, sounds::SoundHandle};
 use crate::scenes::game::{asteroid::AsteroidManager, bullet::BulletManager};
 use crate::scenes::game::world::{self, EdgeBehavior};
+use crate::screen;
 
 const WIDTH: f32 = 0.2;
 const HEIGHT: f32 = 0.3;

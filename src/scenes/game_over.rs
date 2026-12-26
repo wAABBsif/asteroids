@@ -1,7 +1,6 @@
 use macroquad::{color, input::{self, KeyCode}, math::*, shapes};
 
-use crate::screen;
-use crate::scenes::{game, menus::*, Scene, Transition};
+use crate::{core::{menus::*, scenes::*}, scenes, screen};
 
 const TEXT_FONT_SIZE: f32 = 1.0;
 const TEXT_START_HEIGHT: f32 = -2.5;
@@ -31,12 +30,14 @@ impl GameOverScene {
                 Box::new(Button {
                     text: "PLAY AGAIN",
                     size: vec2(4.0, 1.0),
-                    press_action: || Transition::Clear(Box::new(game::GameScene::new()))
+                    press_action: || Transition::Clear(Box::new(
+                            scenes::game::GameScene::new()))
                 }),
                 Box::new(Button {
                     text: "MAIN MENU",
                     size: vec2(4.0, 1.0),
-                    press_action: || Transition::Clear(Box::new(main_menu::MainMenuScene::new()))
+                    press_action: || Transition::Clear(Box::new(
+                            scenes::main_menu::MainMenuScene::new()))
                 }),
             ]),
             score: score,

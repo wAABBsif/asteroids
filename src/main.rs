@@ -14,6 +14,6 @@ fn window_conf() -> Conf {
 
 #[macroquad::main(window_conf)]
 pub async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    asteroids::scenes::SceneManager::run().await?;
+    asteroids::core::scenes::SceneManager::run().await?;
     Ok(())
 }

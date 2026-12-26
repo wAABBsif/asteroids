@@ -1,6 +1,7 @@
 use macroquad::{color, input::{self, KeyCode}, math::*, shapes};
 
-use crate::scenes::{Scene, Transition, game, menus::{self, *}};
+use crate::{core::menus, scenes::{self, game}};
+use crate::core::{menus::*, scenes::*};
 
 const BACKGROUND_COLOR: color::Color = color::BLACK.with_alpha(0.7);
 const PROPERTIES: DrawProperties = DrawProperties {
@@ -34,7 +35,8 @@ impl PauseScene {
                 Box::new(Button {
                     text: "MAIN MENU",
                     size: vec2(4.0, 1.0),
-                    press_action: || Transition::Clear(Box::new(main_menu::MainMenuScene::new()))
+                    press_action: || Transition::Clear(Box::new(
+                            scenes::main_menu::MainMenuScene::new()))
                 }),
             ])
         }
